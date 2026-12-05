@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>من يصمد عند هبوط الجهد؟ SVC مقابل STATCOM</title>
+<meta name="description" content="عطل في الصيف يهبط بجهد البسبار 230 kV إلى 70%. جهازان بنفس القدرة 100 MVAr: SVC يبقى منه 49 فقط، وSTATCOM يبقى منه 70. حرّك الجهد وشاهد الفرق. اليوم ٥ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<link rel="canonical" href="https://akeshma.github.io/grid-stability/day-05/">
+<meta name="theme-color" content="#0A1628">
+<!-- Link previews (LinkedIn, X, WhatsApp, Facebook) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="استقرار الشبكة · ٣٠ يوماً">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:title" content="من يصمد عند هبوط الجهد؟ SVC مقابل STATCOM">
+<meta property="og:description" content="عطل في الصيف يهبط بجهد البسبار 230 kV إلى 70%. جهازان بنفس القدرة 100 MVAr: SVC يبقى منه 49 فقط، وSTATCOM يبقى منه 70. حرّك الجهد وشاهد الفرق. اليوم ٥ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<meta property="og:url" content="https://akeshma.github.io/grid-stability/day-05/">
+<meta property="og:image" content="https://akeshma.github.io/grid-stability/day-05/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="من يصمد عند هبوط الجهد؟ SVC مقابل STATCOM">
+<meta name="twitter:description" content="عطل في الصيف يهبط بجهد البسبار 230 kV إلى 70%. جهازان بنفس القدرة 100 MVAr: SVC يبقى منه 49 فقط، وSTATCOM يبقى منه 70. حرّك الجهد وشاهد الفرق. اليوم ٥ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<meta name="twitter:image" content="https://akeshma.github.io/grid-stability/day-05/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
+</head>
+<body>
+<style>
+/* Layout: one phone column. Sticky status strip (verdict + busbar kV / SVC MVAr / STATCOM MVAr), then the busbar one-line with a fault button and voltage slider, the two devices as live bars, the Q–V curve, a short "why" table, and a challenge. Series brand: navy; amber = SVC, cyan = STATCOM; coral only for a deep dip. */
+:root{--bg:#0A1628;--panel:#0F2038;--panel-2:#132a49;--line:#1F3A5f;--fg:#E8F0FA;--muted:#93A9C6;--white:#FFFFFF;
+--cyan:#22D3EE;--green:#34D399;--amber:#FBBF24;--coral:#FB7185;--ice:#C7D7EE;
+--f-display:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;--f-body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.65}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:560px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px}
+.back{color:var(--cyan);text-decoration:none;font-size:14px;justify-self:start}
+.eyebrow{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.12em;color:var(--muted);direction:ltr;text-align:right}
+.eyebrow b{color:var(--cyan)}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance}
+h1{font-size:26px;font-weight:700}
+h2{font-size:16px;font-weight:600;color:var(--ice)}
+header{display:grid;gap:6px}header p{margin:0;color:var(--muted);font-size:14px}
+.ill{color:var(--amber);font-size:12px;border:1px solid rgba(251,191,36,.55);border-radius:6px;padding:1px 8px;justify-self:start}
+.en{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate}
+.status{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;display:grid;gap:8px;border-bottom:1px solid var(--line);overflow-anchor:none}
+.verdict{display:flex;align-items:center;gap:10px;height:62px;overflow:hidden;padding:9px 12px;border:1px solid var(--line);border-inline-start:4px solid var(--st,var(--green));border-radius:10px;background:var(--panel)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--st,var(--green));box-shadow:0 0 0 4px color-mix(in srgb,var(--st,var(--green)) 22%,transparent)}
+.verdict b{font-family:var(--f-display);font-size:17px;white-space:nowrap;color:var(--st,var(--green));min-width:96px;flex:none}
+.verdict span#vWhy{font-size:13px;color:var(--ice);min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.m{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c,var(--cyan));border-radius:10px;padding:6px 9px;min-width:0;height:62px}
+.m small{display:block;font-size:12px;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m .v{font-family:var(--f-mono);font-size:19px;font-weight:600;direction:ltr;text-align:right;color:var(--white);font-variant-numeric:tabular-nums;white-space:nowrap}
+.m .v i{font-style:normal;font-size:12px;color:var(--muted);margin-left:3px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;min-width:0}
+.card p{margin:0;font-size:13.5px;color:var(--muted)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chips span.l{font-size:13.5px;color:var(--muted);margin-inline-end:4px;flex-basis:100%}
+.chip{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:14px;padding:4px 6px;font-size:13.5px;flex:1 1 0;min-width:0;text-align:center}
+.chip small{font-family:var(--f-mono);font-size:10.5px;white-space:nowrap;color:inherit;opacity:.8;display:block;direction:ltr}
+.chip[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+svg{display:block;width:100%;height:auto;direction:ltr}
+svg text{font-family:var(--f-body)}
+svg .m2{font-family:var(--f-mono)}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.cb{display:grid;gap:2px;justify-items:center;padding:8px 6px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg)}
+.cb b{font-family:var(--f-mono);font-size:15px;direction:ltr}
+.cb span{font-size:12.5px;color:var(--muted)}
+.cb[aria-pressed="true"]{border-color:var(--green);background:color-mix(in srgb,var(--green) 16%,var(--panel-2))}
+.cb[aria-pressed="true"] span{color:var(--green)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn2{border:1px solid var(--green);background:transparent;color:var(--green);border-radius:10px;padding:8px;font-size:14px}
+.btn2.solid{background:var(--green);color:var(--bg);font-weight:600}
+.btn2:disabled{opacity:.35;cursor:default}
+.outs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.out{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:7px 9px;min-width:0}
+.out small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.out b{font-family:var(--f-mono);font-size:16px;color:var(--white);direction:ltr;display:block;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.out b i{font-style:normal;font-size:11px;color:var(--muted);margin-left:3px}
+.ctl{display:grid;gap:4px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.ctl label output{font-family:var(--f-mono);color:var(--white);direction:ltr}
+input[type=range]{direction:ltr;width:100%;accent-color:var(--cyan);height:28px;margin:0}
+.formula{font-family:var(--f-mono);direction:ltr;text-align:center;background:#0b1a30;border-radius:10px;padding:8px;color:var(--ice);font-size:14px}
+.formula b{color:var(--cyan);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--muted);font-weight:500;font-size:12.5px}
+td{font-family:var(--f-mono);direction:ltr;font-variant-numeric:tabular-nums}
+tr.on td{color:var(--cyan)}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:8px 4px;font-family:var(--f-mono);font-size:14px;direction:ltr}
+.opt.ok{border-color:var(--green);color:var(--green)}
+.opt.no{border-color:var(--amber);color:var(--amber)}
+.ans{font-size:14px;color:var(--ice);min-height:4.8em;margin:0}
+.ans b{color:var(--green)}
+.note{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
+.note p{margin:0}
+@media (max-width:380px){.m .v{font-size:16px}.out b{font-size:14px}}
+.fault{border:1px solid var(--coral);background:color-mix(in srgb,var(--coral) 14%,var(--panel-2));color:var(--coral);font-weight:600}
+.fault.solid{background:var(--coral);color:var(--bg)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:5.6em minmax(0,1fr) 5.2em;gap:8px;align-items:center}
+.bar .n{font-family:var(--f-mono);font-size:14px;direction:ltr;text-align:right}
+.bar .tr{height:22px;background:#0b1a30;border-radius:6px;overflow:hidden;direction:ltr}
+.bar .fl{height:100%;border-radius:6px}
+.bar .val{font-family:var(--f-mono);direction:ltr;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hl{box-shadow:0 0 0 3px var(--amber),0 0 24px rgba(251,191,36,.6)!important;border-radius:10px}
+</style>
+
+<div class="wrap" dir="rtl" lang="ar">
+  <a class="back" href="../">→ كل أيام السلسلة</a>
+  <header>
+    <div class="eyebrow"><b>DAY 05</b> · Power System Stability · Interactive</div>
+    <h1>من يصمد عند هبوط الجهد؟</h1>
+    <p>بسبار <span class="en">230 kV</span> عليه جهازان للمساندة، <span class="en">SVC</span> و<span class="en">STATCOM</span>، لكلٍّ منهما <span class="en">100 MVAr</span>. اضغط «عطل!» أو حرّك الجهد، وشاهد كم يبقى من كل جهاز.</p>
+    <span class="ill">قيم ونطاقات توضيحية لأغراض تعليمية، وليست بيانات تشغيل فعلية</span>
+  </header>
+
+  <div class="status" aria-live="polite">
+    <div class="verdict" id="verdict"><span class="dot"></span><b id="vWord">طبيعي</b><span id="vWhy">…</span></div>
+    <div class="meters">
+      <div class="m" id="mKVc"><small>جهد البسبار</small><div class="v"><span id="mKV">230</span><i>kV</i></div></div>
+      <div class="m" id="mSc" style="--c:var(--amber)"><small>SVC</small><div class="v"><span id="mS">100</span><i>MVAr</i></div></div>
+      <div class="m" id="mTc" style="--c:var(--cyan)"><small>STATCOM</small><div class="v"><span id="mT">100</span><i>MVAr</i></div></div>
+    </div>
+  </div>
+
+  <section class="card" aria-labelledby="h1s" id="secBus">
+    <h2 id="h1s">١. عطل يهبط بالجهد</h2>
+    <svg viewBox="0 0 520 300" aria-label="مخطط أحادي الخط: بسبار 230 كيلوفولت عليه أحمال مكيفات و SVC و STATCOM">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+      <!-- grid source + line with fault -->
+      <circle cx="40" cy="70" r="22" fill="none" stroke="#C7D7EE" stroke-width="3"/><path d="M28 70 q6 -12 12 0 t12 0" fill="none" stroke="#C7D7EE" stroke-width="2.5"/>
+      <text x="40" y="112" text-anchor="middle" fill="#93A9C6" font-size="12">الشبكة</text>
+      <line x1="62" y1="70" x2="250" y2="70" stroke="#C7D7EE" stroke-width="3"/>
+      <g id="flt" opacity="0"><path d="M150 40 L140 66 L154 66 L144 96" fill="none" stroke="#FB7185" stroke-width="4" stroke-linejoin="round"/><circle cx="147" cy="70" r="16" fill="#FB7185" opacity=".25"/><text x="150" y="30" text-anchor="middle" fill="#FB7185" font-size="13" font-weight="600">عطل</text></g>
+      <!-- busbar -->
+      <line id="busBar" x1="250" y1="40" x2="250" y2="270" stroke="#22D3EE" stroke-width="9" stroke-linecap="round"/>
+      <text x="250" y="26" text-anchor="middle" fill="#fff" font-size="16" font-weight="600" class="m2" id="busKV">230 kV</text>
+      <text x="250" y="292" text-anchor="middle" fill="#93A9C6" font-size="12">البسبار</text>
+      <!-- load: AC units -->
+      <line x1="250" y1="70" x2="330" y2="70" stroke="#C7D7EE" stroke-width="3"/>
+      <rect x="330" y="50" width="56" height="40" rx="6" fill="#132a49" stroke="#C7D7EE" stroke-width="2"/>
+      <g id="fan"><circle cx="358" cy="70" r="13" fill="none" stroke="#C7D7EE" stroke-width="2"/><path d="M358 70 L358 58 M358 70 L368 76 M358 70 L348 76" stroke="#C7D7EE" stroke-width="3" stroke-linecap="round"/></g>
+      <text x="420" y="66" fill="#fff" font-size="12">مكيفات</text><text x="420" y="82" fill="#93A9C6" font-size="11">ومحركات</text>
+      <!-- SVC feeder -->
+      <line x1="250" y1="150" x2="330" y2="150" stroke="#FBBF24" stroke-width="3"/>
+      <rect x="330" y="126" width="90" height="48" rx="8" fill="#132a49" stroke="#FBBF24" stroke-width="2"/>
+      <line x1="350" y1="138" x2="366" y2="138" stroke="#FBBF24" stroke-width="3"/><line x1="350" y1="145" x2="366" y2="145" stroke="#FBBF24" stroke-width="3"/>
+      <path d="M384 136 c8 0 8 6 0 6 c8 0 8 6 0 6 c8 0 8 6 0 6" fill="none" stroke="#FBBF24" stroke-width="2.5"/>
+      <text x="375" y="168" text-anchor="middle" fill="#FBBF24" font-size="12" class="m2">SVC</text>
+      <text x="430" y="146" fill="#FBBF24" font-size="14" font-weight="600" class="m2" id="sTxt">100</text><text x="430" y="162" fill="#93A9C6" font-size="11" class="m2">MVAr</text>
+      <line id="sArr" x1="320" y1="140" x2="262" y2="140" stroke="#FBBF24" stroke-width="5" stroke-linecap="round" stroke-dasharray="9 7" marker-end="url(#ar)"/>
+      <!-- STATCOM feeder -->
+      <line x1="250" y1="230" x2="330" y2="230" stroke="#22D3EE" stroke-width="3"/>
+      <rect x="330" y="206" width="90" height="48" rx="8" fill="#132a49" stroke="#22D3EE" stroke-width="2"/>
+      <path d="M342 240 l14 -20 l14 20 M378 222 l0 18 M386 222 q8 9 0 18" fill="none" stroke="#22D3EE" stroke-width="2.5"/>
+      <text x="375" y="250" text-anchor="middle" fill="#22D3EE" font-size="12" class="m2">STATCOM</text>
+      <text x="430" y="226" fill="#22D3EE" font-size="14" font-weight="600" class="m2" id="tTxt">100</text><text x="430" y="242" fill="#93A9C6" font-size="11" class="m2">MVAr</text>
+      <line id="tArr" x1="320" y1="220" x2="262" y2="220" stroke="#22D3EE" stroke-width="5" stroke-linecap="round" stroke-dasharray="9 7" marker-end="url(#ar)"/>
+    </svg>
+    <div class="row2">
+      <button class="btn2 fault solid" type="button" id="fB">عطل! هبوط إلى 70%</button>
+      <button class="btn2" type="button" id="cB">إزالة العطل</button>
+    </div>
+    <div class="ctl"><label for="sV"><span>جهد البسبار</span><output id="oV" class="en">1.00 pu · 230 kV</output></label>
+      <input type="range" id="sV" min="0.30" max="1.00" step="0.01" value="1.00"></div>
+    <div class="bars" id="bars">
+      <div class="bar" id="bS"><span class="n" style="color:var(--amber)">SVC</span><div class="tr"><div class="fl" id="fS" style="background:var(--amber);width:100%"></div></div><span class="val"><b id="vS">100</b> MVAr</span></div>
+      <div class="bar" id="bT"><span class="n" style="color:var(--cyan)">STATCOM</span><div class="tr"><div class="fl" id="fT" style="background:var(--cyan);width:100%"></div></div><span class="val"><b id="vT">100</b> MVAr</span></div>
+    </div>
+    <div class="outs">
+      <div class="out"><small>خسر SVC</small><b><span id="oLS">0</span><i>%</i></b></div>
+      <div class="out"><small>خسر STATCOM</small><b><span id="oLT">0</span><i>%</i></b></div>
+      <div class="out"><small>STATCOM ÷ SVC</small><b><span id="oR">1.00</span><i>×</i></b></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="h2s" id="secCurve">
+    <h2 id="h2s">٢. القدرة مع الجهد</h2>
+    <svg viewBox="0 0 520 260" aria-label="منحنى القدرة غير الفعّالة مع الجهد للجهازين"><g id="qv"></g></svg>
+    <p id="cNote">كلما هبط الجهد اتسع الفرق بين المنحنيين، أي حين تحتاج الشبكة المساندة أكثر.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h3s">
+    <h2 id="h3s">٣. لماذا يختلفان؟</h2>
+    <p><span class="en">SVC</span> مكثفات ومفاعلات يتحكم بها الثايرستور، فهو عند حدّه معاوقة ثابتة. <span class="en">STATCOM</span> محوّل إلكتروني يحقن تياراً حتى حدّه، فهو مصدر تيار.</p>
+    <div class="formula"><b style="color:#FBBF24">Q<sub>SVC</sub> = B<sub>max</sub> · V²</b><br><b>Q<sub>STATCOM</sub> = I<sub>max</sub> · V</b></div>
+    <table><thead><tr><th>الجهد</th><th>البسبار</th><th>SVC</th><th>STATCOM</th></tr></thead><tbody id="tb"></tbody></table>
+  </section>
+
+  <section class="card" aria-labelledby="h4s">
+    <h2 id="h4s">٤. تحدٍّ</h2>
+    <p>عند أي جهد تصبح قدرة <span class="en">STATCOM</span> ضعف قدرة <span class="en">SVC</span>؟</p>
+    <div class="opts" id="opts">
+      <button class="opt" type="button" data-a="0.9">0.9 pu</button><button class="opt" type="button" data-a="0.7">0.7 pu</button><button class="opt" type="button" data-a="0.5">0.5 pu</button><button class="opt" type="button" data-a="0.3">0.3 pu</button>
+    </div>
+    <p class="ans" id="ans">اختر إجابتك.</p>
+  </section>
+
+  <div class="note">
+    <p>النموذج: الجهازان عند أقصى قدرة سعوية <span class="en">100 MVAr</span> عند <span class="en">1.0 pu</span>. <span class="en">SVC</span> معاوقة ثابتة عند حدّها (<span class="en">Q ∝ V²</span>)، و<span class="en">STATCOM</span> تيار ثابت عند حدّه (<span class="en">Q ∝ V</span>). البسبار <span class="en">230 kV</span> والتردد <span class="en">60 Hz</span>. نموذج مبسّط وقيم توضيحية.</p>
+    <p>اليوم ٥ من سلسلة «استقرار الشبكة في ٣٠ يوماً» · م. موسى العكش، مدرب متعاون · <a href="../" style="color:var(--cyan)">كل الأيام</a></p>
+  </div>
+</div>
+
+<script>
+(function(){
+const VB=230,QR=100,$=id=>document.getElementById(id);
+let V=1,shown=1,anim=null;
+const qs=v=>QR*v*v,qt=v=>QR*v;
+function verdict(v){
+  if(v>=0.95)return['طبيعي','var(--green)','الجهد ضمن النطاق، والجهازان بكامل قدرتهما تقريباً.'];
+  if(v>=0.9)return['هبوط خفيف','var(--amber)','الفرق صغير بعد: <span class=en>SVC '+Math.round(qs(v))+'</span> مقابل <span class=en>STATCOM '+Math.round(qt(v))+'</span>.'];
+  return['هبوط شديد','var(--coral)','بقي من <span class=en>SVC</span> '+Math.round(qs(v))+'% فقط، ومن <span class=en>STATCOM</span> '+Math.round(qt(v))+'%'];}
+function drawQV(v){const x0=48,x1=500,yT=16,yB=212,X=u=>x0+(u-0.3)/0.7*(x1-x0),Y=q=>yB-q/110*(yB-yT);let h='';
+  h+=`<rect x="${X(0.3)}" y="${yT}" width="${X(0.9)-X(0.3)}" height="${yB-yT}" fill="#FB7185" opacity=".06"/>`;
+  [0,25,50,75,100].forEach(q=>{h+=`<line x1="${x0}" x2="${x1}" y1="${Y(q)}" y2="${Y(q)}" stroke="#1F3A5f"/><text x="${x0-6}" y="${Y(q)+4}" text-anchor="end" fill="#93A9C6" font-size="11" class="m2">${q}</text>`});
+  [0.3,0.5,0.7,0.9,1.0].forEach(u=>{h+=`<text x="${X(u)}" y="${yB+18}" text-anchor="middle" fill="#93A9C6" font-size="11" class="m2">${u.toFixed(1)}</text>`});
+  h+=`<text x="${x1}" y="${yB+36}" text-anchor="end" fill="#93A9C6" font-size="11" class="m2">V (pu)</text><text x="${x0}" y="${yT-4}" fill="#93A9C6" font-size="11" class="m2">MVAr</text>`;
+  let a='',b='';for(let u=0.3;u<=1.0001;u+=0.01){a+=(a?'L':'M')+X(u).toFixed(1)+' '+Y(qs(u)).toFixed(1);b+=(b?'L':'M')+X(u).toFixed(1)+' '+Y(qt(u)).toFixed(1)}
+  h+=`<path d="${a}" fill="none" stroke="#FBBF24" stroke-width="3.5"/><path d="${b}" fill="none" stroke="#22D3EE" stroke-width="3.5"/>`;
+  h+=`<line x1="${X(v)}" x2="${X(v)}" y1="${Y(qt(v))}" y2="${Y(qs(v))}" stroke="#fff" stroke-dasharray="4 4"/>`;
+  h+=`<circle cx="${X(v)}" cy="${Y(qt(v))}" r="7" fill="#22D3EE"/><circle cx="${X(v)}" cy="${Y(qs(v))}" r="7" fill="#FBBF24"/>`;
+  const left=v>0.62;h+=`<text x="${X(v)+(left?-10:10)}" y="${Y(qt(v))-10}" text-anchor="${left?'end':'start'}" fill="#22D3EE" font-size="13" font-weight="600" class="m2">STATCOM ${Math.round(qt(v))}</text>`;
+  h+=`<text x="${X(v)+(left?-10:10)}" y="${Y(qs(v))+20}" text-anchor="${left?'end':'start'}" fill="#FBBF24" font-size="13" font-weight="600" class="m2">SVC ${Math.round(qs(v))}</text>`;
+  $('qv').innerHTML=h;}
+function paint(v){const s=qs(v),t=qt(v),kv=v*VB;
+  $('mKV').textContent=kv.toFixed(0);$('mS').textContent=Math.round(s);$('mT').textContent=Math.round(t);$('busKV').textContent=kv.toFixed(0)+' kV';
+  $('sTxt').textContent=Math.round(s);$('tTxt').textContent=Math.round(t);$('vS').textContent=Math.round(s);$('vT').textContent=Math.round(t);
+  $('fS').style.width=s+'%';$('fT').style.width=t+'%';
+  $('sArr').setAttribute('stroke-width',(2+4*s/100).toFixed(1));$('tArr').setAttribute('stroke-width',(2+4*t/100).toFixed(1));
+  $('oLS').textContent=Math.round(100-s);$('oLT').textContent=Math.round(100-t);$('oR').textContent=(t/s).toFixed(2);
+  $('oV').textContent=v.toFixed(2)+' pu · '+kv.toFixed(0)+' kV';$('flt').setAttribute('opacity',v<0.95?1:0);
+  $('busBar').setAttribute('stroke',v<0.9?'#FB7185':v<0.95?'#FBBF24':'#22D3EE');drawQV(v);}
+function status(v){const [w,c,why]=verdict(v);$('vWord').textContent=w;$('vWhy').innerHTML=why;$('verdict').style.setProperty('--st',c);$('mKVc').style.setProperty('--c',c)}
+function set(v,instant,dur){V=Math.max(0.3,Math.min(1,+v));$('sV').value=V;status(V);cancelAnimationFrame(anim);
+  if(instant){paint(V);shown=V;return}
+  const from=shown,t0=performance.now(),D=dur||700;
+  const tick=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);shown=from+(V-from)*e;paint(shown);if(k<1)anim=requestAnimationFrame(tick)};anim=requestAnimationFrame(tick)}
+$('fB').onclick=()=>set(0.7,false,500);$('cB').onclick=()=>set(1.0);
+$('sV').addEventListener('input',()=>set(+$('sV').value,true));
+{let h='';[1.0,0.9,0.7,0.5].forEach(u=>{h+=`<tr${u===0.7?' class="on"':''}><td>${u.toFixed(1)} pu</td><td>${Math.round(u*VB)} kV</td><td>${Math.round(qs(u))}</td><td>${Math.round(qt(u))}</td></tr>`});$('tb').innerHTML=h;}
+document.querySelectorAll('#opts .opt').forEach(b=>b.onclick=()=>{const a=+b.dataset.a;document.querySelectorAll('#opts .opt').forEach(x=>x.className='opt'+(+x.dataset.a===0.5?' ok':(x===b?' no':'')));
+  $('ans').innerHTML=(a===0.5?'<b>صحيح.</b> ':'الإجابة: <b>0.5 pu.</b> ')+'النسبة بينهما = 1 ÷ V، فتصبح ضعفين عند نصف الجهد: <span class="en">SVC 25</span> مقابل <span class="en">STATCOM 50 MVAr</span> (البسبار عند <span class="en">115 kV</span>).';
+  set(a);});
+set(1,true);
+window.SIM={set,qs,qt,hl:(id,on)=>{const e=$(id);if(e)e.classList.toggle('hl',!!on)}}; // used by the video renderer
+})();
+</script>
+</body>
+</html>
