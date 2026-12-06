@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الجهد يرتفع: كيف نخفضه بزاوية الإشعال؟ TCR</title>
+<meta name="description" content="مفاعل يتحكم فيه الثايرستور (TCR) بقدرة 100 MVAr. حرّك زاوية الإشعال من 180° إلى 90° وشاهد التيار والقدرة غير الفعالة الممتصة وجهد الشبكة. اليوم ٦ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<link rel="canonical" href="https://akeshma.github.io/grid-stability/day-06/">
+<meta name="theme-color" content="#0A1628">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="استقرار الشبكة · ٣٠ يوماً">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:title" content="الجهد يرتفع: كيف نخفضه بزاوية الإشعال؟ TCR">
+<meta property="og:description" content="حرّك زاوية الإشعال من 180° إلى 90° وشاهد التيار والقدرة غير الفعالة الممتصة وجهد الشبكة. اليوم ٦ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<meta property="og:url" content="https://akeshma.github.io/grid-stability/day-06/">
+<meta property="og:image" content="https://akeshma.github.io/grid-stability/day-06/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="الجهد يرتفع: كيف نخفضه بزاوية الإشعال؟ TCR">
+<meta name="twitter:description" content="حرّك زاوية الإشعال وشاهد التيار والقدرة غير الفعالة والجهد. اليوم ٦ من ٣٠.">
+<meta name="twitter:image" content="https://akeshma.github.io/grid-stability/day-06/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
+</head>
+<body>
+<style>
+/* Layout: Day 05 sim shell. Sticky status strip (verdict + bus V / α / Q), then the TCR one-line with α slider and presets,
+   a scope (v, gate pulses, i on ONE time axis), the Q–α curve, a harmonics note, and a challenge.
+   Colours: white = voltage, amber = gate pulses/values, cyan = reactor current/Q, green = within limits, coral = over-voltage only. */
+:root{--bg:#0A1628;--panel:#0F2038;--panel-2:#132a49;--line:#1F3A5f;--fg:#E8F0FA;--muted:#93A9C6;--white:#FFFFFF;
+--cyan:#22D3EE;--green:#34D399;--amber:#FBBF24;--coral:#FB7185;--ice:#C7D7EE;
+--f-display:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;--f-body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.65;
+background-image:linear-gradient(rgba(34,211,238,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.045) 1px,transparent 1px);background-size:54px 54px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:560px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px}
+.back{color:var(--cyan);text-decoration:none;font-size:14px;justify-self:start}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:var(--muted);direction:ltr;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eyebrow b{color:var(--cyan)}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance}
+h1{font-size:26px;font-weight:700}
+h2{font-size:16px;font-weight:600;color:var(--ice)}
+header{display:grid;gap:6px}header p{margin:0;color:var(--muted);font-size:14px}
+.ill{color:var(--amber);font-size:12px;border:1px solid rgba(251,191,36,.55);border-radius:6px;padding:1px 8px;justify-self:start}
+.en{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate}
+.status{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;display:grid;gap:8px;border-bottom:1px solid var(--line);overflow-anchor:none}
+.verdict{display:flex;align-items:center;gap:10px;height:62px;overflow:hidden;padding:9px 12px;border:1px solid var(--line);border-inline-start:4px solid var(--st,var(--green));border-radius:10px;background:var(--panel)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--st,var(--green));box-shadow:0 0 0 4px color-mix(in srgb,var(--st,var(--green)) 22%,transparent)}
+.verdict b{font-family:var(--f-display);font-size:17px;white-space:nowrap;color:var(--st,var(--green));min-width:96px;flex:none}
+.verdict span#vWhy{font-size:13px;color:var(--ice);min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.m{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c,var(--cyan));border-radius:10px;padding:6px 9px;min-width:0;height:66px}
+.m small{display:block;font-size:12px;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m .v{font-family:var(--f-mono);font-size:19px;font-weight:600;direction:ltr;text-align:right;color:var(--white);font-variant-numeric:tabular-nums;white-space:nowrap}
+.m .v i{font-style:normal;font-size:12px;color:var(--muted);margin-left:3px}
+.m .tg{font-size:10px;color:var(--amber);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;min-width:0}
+.card p{margin:0;font-size:13.5px;color:var(--muted)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:14px;padding:5px 6px;font-size:13.5px;flex:1 1 0;min-width:0;text-align:center;font-family:var(--f-mono);direction:ltr}
+.chip[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+.spd{display:flex;gap:6px;justify-content:flex-start;direction:ltr}
+.spd button{border:1px solid var(--line);background:var(--panel-2);color:var(--muted);border-radius:8px;padding:2px 10px;font-family:var(--f-mono);font-size:13px}
+.spd button[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
+svg{display:block;width:100%;height:auto;direction:ltr}
+svg text{font-family:var(--f-body)}
+svg .m2{font-family:var(--f-mono)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn2{border:1px solid var(--green);background:transparent;color:var(--green);border-radius:10px;padding:8px;font-size:14px}
+.btn2.solid{background:var(--green);color:var(--bg);font-weight:600}
+.btn2.hot{border-color:var(--coral);color:var(--coral);background:color-mix(in srgb,var(--coral) 14%,var(--panel-2));font-weight:600}
+.ctl{display:grid;gap:4px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.ctl label output{font-family:var(--f-mono);color:var(--white);direction:ltr}
+input[type=range]{direction:ltr;width:100%;accent-color:var(--amber);height:28px;margin:0}
+.rng{display:flex;justify-content:space-between;direction:ltr;font-family:var(--f-mono);font-size:11px;color:var(--muted);margin-top:-4px}
+.formula{font-family:var(--f-mono);direction:ltr;text-align:center;background:#0b1a30;border-radius:10px;padding:8px;color:var(--ice);font-size:12.5px;line-height:1.7}
+.formula b{color:var(--cyan);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--muted);font-weight:500;font-size:12.5px}
+td{font-family:var(--f-mono);direction:ltr;font-variant-numeric:tabular-nums}
+tr.on td{color:var(--cyan)}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:8px 4px;font-family:var(--f-mono);font-size:14px;direction:ltr}
+.opt.ok{border-color:var(--green);color:var(--green)}
+.opt.no{border-color:var(--amber);color:var(--amber)}
+.ans{font-size:14px;color:var(--ice);min-height:4.8em;margin:0}
+.ans b{color:var(--green)}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.lg i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-inline-end:5px}
+.note{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
+.note p{margin:0}
+@media (max-width:380px){.m .v{font-size:16px}}
+.hl{box-shadow:0 0 0 3px var(--amber),0 0 24px rgba(251,191,36,.6)!important;border-radius:10px}
+</style>
+
+<div class="wrap" dir="rtl" lang="ar">
+  <a class="back" href="../">→ كل أيام السلسلة</a>
+  <header>
+    <div class="eyebrow"><b>DAY 06</b> · Power System Stability · Interactive</div>
+    <h1>الجهد يرتفع: كيف نخفضه دون فصل الكهرباء؟</h1>
+    <p>عندما تقل الأحمال قد يرتفع جهد الشبكة إلى <span class="en">106%</span>. على البسبار مفاعل <span class="en">100 MVAr</span> يتحكم فيه الثايرستور (<span class="en">TCR</span>). حرّك زاوية الإشعال وشاهد التيار والامتصاص والجهد.</p>
+    <span class="ill">قيم ونطاقات توضيحية لأغراض تعليمية، وليست بيانات تشغيل فعلية</span>
+  </header>
+
+  <div class="status" aria-live="polite">
+    <div class="verdict" id="verdict"><span class="dot"></span><b id="vWord">جهد مرتفع</b><span id="vWhy">…</span></div>
+    <div class="meters">
+      <div class="m" id="mVc" style="--c:var(--coral)"><small>جهد الشبكة</small><div class="v"><span id="mV">106.0</span><i>%</i></div><div class="tg">تقريبية تعليمية</div></div>
+      <div class="m" style="--c:var(--amber)"><small>زاوية الإشعال</small><div class="v"><span id="mA">180</span><i>°</i></div></div>
+      <div class="m" style="--c:var(--cyan)"><small>الامتصاص Q</small><div class="v"><span id="mQ">0</span><i>MVAr</i></div><div class="tg">عند جهد مرجعي ثابت</div></div>
+    </div>
+  </div>
+
+  <section class="card" aria-labelledby="h1s" id="secTCR">
+    <h2 id="h1s">١. المفاعل والثايرستور</h2>
+    <svg viewBox="0 0 520 250" aria-label="مخطط أحادي الخط: بسبار عليه مفاعل وثايرستوران متعاكسان">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="14" markerHeight="14" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+      <line id="bus" x1="30" y1="40" x2="490" y2="40" stroke="#FB7185" stroke-width="9" stroke-linecap="round"/>
+      <text x="30" y="24" fill="#93A9C6" font-size="12">البسبار</text>
+      <text x="490" y="26" text-anchor="end" fill="#fff" font-size="15" font-weight="600" class="m2" id="busTxt">V = 106.0%</text>
+      <!-- feeder down -->
+      <line x1="200" y1="40" x2="200" y2="70" stroke="#C7D7EE" stroke-width="3"/>
+      <!-- reactor coil -->
+      <path id="coil" d="M200 70 c22 0 22 16 0 16 c22 0 22 16 0 16 c22 0 22 16 0 16 c22 0 22 16 0 16" fill="none" stroke="#22D3EE" stroke-width="3.5"/>
+      <text x="168" y="104" text-anchor="end" fill="#22D3EE" font-size="13">مفاعل L</text>
+      <line x1="200" y1="134" x2="200" y2="150" stroke="#C7D7EE" stroke-width="3"/>
+      <!-- antiparallel thyristors -->
+      <line x1="170" y1="150" x2="230" y2="150" stroke="#C7D7EE" stroke-width="3"/><line x1="170" y1="210" x2="230" y2="210" stroke="#C7D7EE" stroke-width="3"/>
+      <line x1="170" y1="150" x2="170" y2="210" stroke="#C7D7EE" stroke-width="3"/><line x1="230" y1="150" x2="230" y2="210" stroke="#C7D7EE" stroke-width="3"/>
+      <g id="th1" fill="#132a49" stroke="#C7D7EE" stroke-width="2.5"><path d="M160 168 l10 18 l10 -18 z"/><line x1="158" y1="186" x2="182" y2="186"/><line x1="178" y1="186" x2="190" y2="196" stroke="#FBBF24"/></g>
+      <g id="th2" fill="#132a49" stroke="#C7D7EE" stroke-width="2.5"><path d="M220 192 l10 -18 l10 18 z"/><line x1="218" y1="174" x2="242" y2="174"/><line x1="222" y1="174" x2="210" y2="164" stroke="#FBBF24"/></g>
+      <text x="150" y="176" text-anchor="end" fill="#C7D7EE" font-size="12">ثايرستوران</text><text x="150" y="192" text-anchor="end" fill="#C7D7EE" font-size="12">متعاكسان</text>
+      <line x1="200" y1="210" x2="200" y2="232" stroke="#C7D7EE" stroke-width="3"/>
+      <path d="M186 232 h28 M191 238 h18 M196 244 h8" stroke="#C7D7EE" stroke-width="2.5"/>
+      <!-- current arrow + Q -->
+      <line id="iArr" x1="214" y1="52" x2="214" y2="128" stroke="#22D3EE" stroke-width="2" stroke-dasharray="8 6" marker-end="url(#ar)" opacity=".2"/>
+      <rect x="300" y="88" width="190" height="70" rx="10" fill="#0b1a30" stroke="#1F3A5f"/>
+      <text x="312" y="110" fill="#93A9C6" font-size="12">القدرة غير الفعالة الممتصة</text>
+      <text x="478" y="144" text-anchor="end" fill="#22D3EE" font-size="26" font-weight="600" class="m2" id="qTxt">0 MVAr</text>
+      <!-- gate pulse badge -->
+      <rect x="300" y="170" width="190" height="44" rx="10" fill="#0b1a30" stroke="#FBBF24" stroke-opacity=".5"/>
+      <text x="312" y="197" fill="#FBBF24" font-size="13">نبضة الإشعال</text>
+      <text x="478" y="198" text-anchor="end" fill="#FBBF24" font-size="18" font-weight="600" class="m2" id="aTxt">α = 180°</text>
+    </svg>
+    <div class="row2">
+      <button class="btn2 hot" type="button" id="bHi">ارتفاع الجهد · α = 180°</button>
+      <button class="btn2 solid" type="button" id="bFix">خفّض الجهد · α = 100°</button>
+    </div>
+    <div class="ctl"><label for="sA"><span>زاوية الإشعال α (من عبور الجهد للصفر)</span><output id="oA" class="en">180°</output></label>
+      <input type="range" id="sA" min="90" max="180" step="1" value="180">
+      <div class="rng"><span>90° · توصيل كامل</span><span>180° · بلا تيار</span></div></div>
+    <div class="chips" id="chips"><button class="chip" data-a="180" type="button">180°</button><button class="chip" data-a="120" type="button">120°</button><button class="chip" data-a="100" type="button">100°</button><button class="chip" data-a="90" type="button">90°</button></div>
+  </section>
+
+  <section class="card" aria-labelledby="h2s" id="secScope">
+    <h2 id="h2s">٢. الجهد والنبضات والتيار على محور زمني واحد</h2>
+    <svg viewBox="0 0 520 300" aria-label="موجة الجهد ونبضات الإشعال وتيار المفاعل"><g id="scope"></g></svg>
+    <div class="lg"><span><i style="background:#fff"></i>الجهد v</span><span><i style="background:#FBBF24"></i>نبضات الإشعال</span><span><i style="background:#22D3EE"></i>تيار المفاعل i (منسوب)</span></div>
+    <div class="spd" id="spd"><button type="button" data-s="1" aria-pressed="true">1×</button><button type="button" data-s="0.5">0.5×</button><button type="button" data-s="0.25">0.25×</button></div>
+    <p>التيار منسوب إلى <span class="en">V<sub>m</sub>/ωL</span> (ذروة التيار عند التوصيل الكامل). عند <span class="en">α = 90°</span> التيار جيبي كامل متأخر <span class="en">90°</span> عن الجهد. كلما زادت <span class="en">α</span> قصرت فترة التوصيل (المظللة) وصغر التيار.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h3s">
+    <h2 id="h3s">٣. الامتصاص مع زاوية الإشعال</h2>
+    <svg viewBox="0 0 520 250" aria-label="منحنى القدرة غير الفعالة مع زاوية الإشعال"><g id="qa"></g></svg>
+    <div class="formula"><b>Q(α) = Q<sub>rated</sub> · (2π − 2α + sin 2α) / π</b><br>i(θ) = (V<sub>m</sub>/ωL)(cos α − cos θ) ,  α ≤ θ ≤ 2π − α<br><span style="color:#FBBF24">ΔV ≈ ΔQ / S<sub>sc</sub> ,  S<sub>sc</sub> = 2000 MVA (assumed)</span></div>
+    <table><thead><tr><th>α</th><th>Q (MVAr)</th><th>V (%)</th></tr></thead><tbody id="tb"></tbody></table>
+    <p><b style="color:var(--cyan)">Q</b> محسوب من نموذج <span class="en">TCR</span> عند جهد مرجعي ثابت <span class="en">1.0 pu</span>. <b style="color:var(--amber)">V</b> قيم تقريبية تعليمية.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h4s">
+    <h2 id="h4s">٤. ثمن التوصيل الجزئي: التوافقيات</h2>
+    <p>عند <span class="en">90° &lt; α &lt; 180°</span> لا يكون التيار جيبياً، فتظهر توافقيات فردية. احتجاز التوافقية الثالثة داخل الملفات يعتمد على توصيل <span class="en">Delta</span>، أما تخفيض الخامسة والسابعة فيتطلب مرشحات مناسبة.</p>
+    <div class="formula" id="hx">I3 / I1(full) = —</div>
+  </section>
+
+  <section class="card" aria-labelledby="h5s">
+    <h2 id="h5s">٥. تحدٍّ</h2>
+    <p>الجهد <span class="en">106%</span> والمطلوب نحو <span class="en">102%</span>. أي زاوية إشعال تقترب من ذلك؟</p>
+    <div class="opts" id="opts">
+      <button class="opt" type="button" data-a="160">160°</button><button class="opt" type="button" data-a="135">135°</button><button class="opt" type="button" data-a="100">100°</button><button class="opt" type="button" data-a="80">80°</button>
+    </div>
+    <p class="ans" id="ans">اختر إجابتك.</p>
+  </section>
+
+  <div class="note">
+    <p>النموذج: <span class="en">TCR</span> بقدرة <span class="en">100 MVAr</span> عند <span class="en">1.0 pu</span>، والتردد <span class="en">60 Hz</span>، فيمكن تعديل <span class="en">α</span> كل نصف دورة (<span class="en">8.33 ms</span>)، وهذا ليس زمن استقرار جهد الشبكة. الجهد يُقدَّر خطياً بـ <span class="en">ΔV ≈ ΔQ/S<sub>sc</sub></span> بقدرة قصر مفترضة <span class="en">2000 MVA</span>. نموذج مبسّط وقيم توضيحية.</p>
+    <p>اليوم ٦ من سلسلة «استقرار الشبكة في ٣٠ يوماً» · م. موسى العكش، مدرب متعاون · <a href="../" style="color:var(--cyan)">كل الأيام</a></p>
+  </div>
+</div>
+
+<script>
+(function(){
+const QR=100,V0=106,SSC=2000,$=id=>document.getElementById(id),R=Math.PI/180;
+const qOf=a=>{const r=a*R;return Math.max(0,QR*(2*Math.PI-2*r+Math.sin(2*r))/Math.PI)};
+const vOf=a=>V0-qOf(a)/SSC*100;
+// normalized reactor current, theta in rad, alpha in deg (90..180): pulses at α and α+180°
+function iN(th,a){const r=a*R;th=((th%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+  if(th>=r&&th<=2*Math.PI-r)return Math.cos(r)-Math.cos(th);
+  const t2=th>=Math.PI?th-Math.PI:th+Math.PI;if(t2>=r&&t2<=2*Math.PI-r)return -(Math.cos(r)-Math.cos(t2));return 0}
+function h3(a){let s=0,N=720;for(let k=0;k<N;k++){const t=2*Math.PI*k/N;s+=iN(t,a)*Math.cos(3*t)}return Math.abs(2*s/N)}
+let A=180,shown=180,anim=null,phase=0,spd=1,last=0;
+function verdict(v){
+  if(v>104.5)return['جهد مرتفع','var(--coral)','الجهد فوق حده. قدّم زاوية الإشعال لزيادة امتصاص المفاعل.'];
+  if(v>102.5)return['يقترب','var(--amber)','الامتصاص يزيد والجهد يهبط. قدّم الزاوية أكثر قليلاً.'];
+  return['ضمن الحد','var(--green)','الامتصاص كافٍ والجهد قريب من قيمته المطلوبة.']}
+function drawScope(a,ph){const x0=40,x1=508,W=x1-x0,yV=78,yP=150,yI=232,amp=52,X=t=>x0+t/(4*Math.PI)*W;let h='';
+  // conduction bands
+  const r=a*R;for(let k=0;k<4;k++){const s=r+k*Math.PI,e=(2*Math.PI-r)+k*Math.PI;if(e-s>0.001){const xs=X(Math.max(0,s-ph)),xe=X(Math.min(4*Math.PI,e-ph));if(xe>xs)h+=`<rect x="${xs}" y="12" width="${xe-xs}" height="276" fill="#22D3EE" opacity=".07"/>`}}
+  [yV,yI].forEach(y=>h+=`<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="#1F3A5f"/>`);
+  h+=`<line x1="${x0}" x2="${x1}" y1="${yP+22}" y2="${yP+22}" stroke="#1F3A5f"/>`;
+  let pv='',pi='';for(let k=0;k<=400;k++){const t=4*Math.PI*k/400,th=t+ph;pv+=(k?'L':'M')+X(t).toFixed(1)+' '+(yV-amp*Math.sin(th)).toFixed(1);pi+=(k?'L':'M')+X(t).toFixed(1)+' '+(yI-amp*iN(th,a)/1).toFixed(1)}
+  h+=`<path d="${pv}" fill="none" stroke="#fff" stroke-width="2.5"/><path d="${pi}" fill="none" stroke="#22D3EE" stroke-width="3.2"/>`;
+  // pulses + alpha arc on first visible zero crossing
+  for(let k=-1;k<6;k++){const tp=r+k*Math.PI-ph;if(tp>=0&&tp<=4*Math.PI){h+=`<rect x="${X(tp)-3}" y="${yP-8}" width="6" height="30" rx="2" fill="#FBBF24"/>`}}
+  for(let k=0;k<4;k++){const z=k*2*Math.PI-ph;if(z>=0&&z+r<=4*Math.PI){h+=`<circle cx="${X(z)}" cy="${yV}" r="4" fill="#fff"/><line x1="${X(z)}" x2="${X(z+r)}" y1="${yP-18}" y2="${yP-18}" stroke="#FBBF24" stroke-width="1.5" marker-end="url(#ar)"/><text x="${(X(z)+X(z+r))/2}" y="${yP-24}" text-anchor="middle" fill="#FBBF24" font-size="13" class="m2">α=${Math.round(a)}°</text>`;break}}
+  h+=`<text x="${x0-6}" y="${yV+4}" text-anchor="end" fill="#fff" font-size="12" class="m2">v</text><text x="${x0-6}" y="${yP+18}" text-anchor="end" fill="#FBBF24" font-size="12" class="m2">g</text><text x="${x0-6}" y="${yI+4}" text-anchor="end" fill="#22D3EE" font-size="12" class="m2">i</text>`;
+  h+=`<text x="${x1}" y="296" text-anchor="end" fill="#93A9C6" font-size="11" class="m2">t → (2 cycles, 60 Hz)</text>`;
+  $('scope').innerHTML=h}
+function drawQA(a){const x0=48,x1=500,yT=16,yB=200,X=d=>x0+(180-d)/90*(x1-x0),Y=q=>yB-q/110*(yB-yT);let h='';
+  [0,25,50,75,100].forEach(q=>{h+=`<line x1="${x0}" x2="${x1}" y1="${Y(q)}" y2="${Y(q)}" stroke="#1F3A5f"/><text x="${x0-6}" y="${Y(q)+4}" text-anchor="end" fill="#93A9C6" font-size="11" class="m2">${q}</text>`});
+  [180,150,120,100,90].forEach(d=>{h+=`<text x="${X(d)}" y="${yB+18}" text-anchor="middle" fill="#93A9C6" font-size="11" class="m2">${d}°</text>`});
+  h+=`<text x="${x1}" y="${yB+36}" text-anchor="end" fill="#93A9C6" font-size="11" class="m2">α (deg) → earlier pulse</text><text x="${x0}" y="${yT-4}" fill="#93A9C6" font-size="11" class="m2">Q (MVAr)</text>`;
+  let p='';for(let d=180;d>=90;d-=1)p+=(p?'L':'M')+X(d).toFixed(1)+' '+Y(qOf(d)).toFixed(1);
+  h+=`<path d="${p}" fill="none" stroke="#22D3EE" stroke-width="3.5"/>`;
+  [[120,39],[100,78],[90,100]].forEach(([d,q])=>h+=`<circle cx="${X(d)}" cy="${Y(qOf(d))}" r="4" fill="#0A1628" stroke="#22D3EE" stroke-width="2"/>`);
+  h+=`<circle cx="${X(a)}" cy="${Y(qOf(a))}" r="8" fill="#FBBF24"/><text x="${X(a)+(a<110?-12:12)}" y="${Y(qOf(a))-12}" text-anchor="${a<110?'end':'start'}" fill="#FBBF24" font-size="13" font-weight="600" class="m2">${Math.round(qOf(a))} MVAr</text>`;
+  $('qa').innerHTML=h}
+function paint(a){const q=qOf(a),v=vOf(a);
+  $('mA').textContent=Math.round(a);$('mQ').textContent=Math.round(q);$('mV').textContent=v.toFixed(1);
+  $('qTxt').textContent=Math.round(q)+' MVAr';$('aTxt').textContent='α = '+Math.round(a)+'°';$('busTxt').textContent='V = '+v.toFixed(1)+'%';
+  const c=v>104.5?'#FB7185':v>102.5?'#FBBF24':'#34D399';$('bus').setAttribute('stroke',c);$('mVc').style.setProperty('--c',c);
+  $('iArr').setAttribute('opacity',(0.15+0.85*q/100).toFixed(2));$('iArr').setAttribute('stroke-width',(1.5+4*q/100).toFixed(1));
+  $('oA').textContent=Math.round(a)+'°';$('hx').innerHTML='α = '+Math.round(a)+'° → I<sub>3</sub> / I<sub>1,full</sub> ≈ '+(100*h3(a)).toFixed(1)+'%  ·  I<sub>1</sub> / I<sub>1,full</sub> = '+(q).toFixed(0)+'%';
+  drawQA(a);drawScope(a,phase)}
+function status(a){const [w,c,why]=verdict(vOf(a));$('vWord').textContent=w;$('vWhy').textContent=why;$('verdict').style.setProperty('--st',c);
+  document.querySelectorAll('#chips .chip').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.a===Math.round(a)))}
+function set(a,instant,dur){A=Math.max(90,Math.min(180,+a));$('sA').value=A;status(A);cancelAnimationFrame(anim);
+  if(instant){shown=A;paint(A);return}
+  const from=shown,t0=performance.now(),D=dur||900;
+  const tick=now=>{const k=Math.min(1,(now-t0)/D),e=1-Math.pow(1-k,3);shown=from+(A-from)*e;paint(shown);if(k<1)anim=requestAnimationFrame(tick)};anim=requestAnimationFrame(tick)}
+// slow scope scroll (visual only): 1× = one cycle per 2.5 s
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function loop(now){if(!last)last=now;const dt=(now-last)/1000;last=now;if(!reduce){phase=(phase+dt*spd*2*Math.PI/2.5)%(2*Math.PI);drawScope(shown,phase)}requestAnimationFrame(loop)}
+$('bHi').onclick=()=>set(180);$('bFix').onclick=()=>set(100,false,1400);
+$('sA').addEventListener('input',()=>set(+$('sA').value,true));
+document.querySelectorAll('#chips .chip').forEach(b=>b.onclick=()=>set(+b.dataset.a));
+document.querySelectorAll('#spd button').forEach(b=>b.onclick=()=>{spd=+b.dataset.s;document.querySelectorAll('#spd button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+{let h='';[180,150,120,100,90].forEach(d=>{h+=`<tr${d===100?' class="on"':''}><td>${d}°</td><td>${Math.round(qOf(d))}</td><td>${vOf(d).toFixed(1)}</td></tr>`});$('tb').innerHTML=h}
+document.querySelectorAll('#opts .opt').forEach(b=>b.onclick=()=>{const a=+b.dataset.a;document.querySelectorAll('#opts .opt').forEach(x=>x.className='opt'+(+x.dataset.a===100?' ok':(x===b?' no':'')));
+  $('ans').innerHTML=a===80?'<b>تنبيه:</b> لا نشعل قبل <span class="en">90°</span>: التيار عندها يكون كاملاً أصلاً، والإشعال الأبكر يسبب تياراً غير متماثل. الإجابة: <b>100°</b> تعطي نحو <span class="en">78 MVAr</span> فيصبح الجهد نحو <span class="en">102%</span>.':(a===100?'<b>صحيح.</b> ':'الإجابة: <b>100°.</b> ')+(a===80?'':'عند <span class="en">100°</span> يمتص المفاعل نحو <span class="en">78 MVAr</span>، فيهبط الجهد التقريبي من <span class="en">106%</span> إلى نحو <span class="en">102%</span>.');
+  set(a===80?90:a)});
+set(180,true);requestAnimationFrame(loop);
+window.SIM={set,qOf,vOf,iN,hl:(id,on)=>{const e=$(id);if(e)e.classList.toggle('hl',!!on)}};
+})();
+</script>
+</body>
+</html>
