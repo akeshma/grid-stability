@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>لماذا يتأرجح مبدّل الخطوات؟ OLTC والنطاق الميت</title>
+<meta name="description" content="محوّل 115/13.8 kV بخطوة 1.25%: غيّر النطاق الميت وشاهد التأرجح يتوقف عندما يصبح عرض النطاق أكبر من تغيّر الجهد لكل خطوة. اليوم ٨ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<link rel="canonical" href="https://akeshma.github.io/grid-stability/day-08/">
+<meta name="theme-color" content="#0A1628">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="استقرار الشبكة · ٣٠ يوماً">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:title" content="لماذا لا يستقر الجهد؟ OLTC والنطاق الميت">
+<meta property="og:description" content="غيّر النطاق الميت وشاهد مبدّل الخطوات يتأرجح أو يستقر. اليوم ٨ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<meta property="og:url" content="https://akeshma.github.io/grid-stability/day-08/">
+<meta property="og:image" content="https://akeshma.github.io/grid-stability/day-08/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="لماذا لا يستقر الجهد؟ OLTC والنطاق الميت">
+<meta name="twitter:description" content="عرض النطاق الميت أكبر من تغيّر الجهد لكل خطوة. اليوم ٨ من ٣٠.">
+<meta name="twitter:image" content="https://akeshma.github.io/grid-stability/day-08/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
+</head>
+<body>
+<style>
+/* Day 05/06/07 sim shell. Sticky status (state + TAP / V / OPS), OLTC panel with delay ring and live trend, deadband control,
+   band-vs-step check, cases table, quiz. Colours: cyan = band/target, amber = step/delay, red = outside band/hunting, green = accepted. */
+:root{--bg:#0A1628;--panel:#0F2038;--panel-2:#132a49;--line:#1F3A5f;--fg:#E8F0FA;--muted:#93A9C6;--white:#FFFFFF;
+--cyan:#22D3EE;--green:#34D399;--amber:#FBBF24;--coral:#FB7185;--ice:#C7D7EE;
+--f-display:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;--f-body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.65;
+background-image:linear-gradient(rgba(34,211,238,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.045) 1px,transparent 1px);background-size:54px 54px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:560px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px}
+.back{color:var(--cyan);text-decoration:none;font-size:14px;justify-self:start}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:var(--muted);direction:ltr;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eyebrow b{color:var(--cyan)}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance}
+h1{font-size:26px;font-weight:700}
+h2{font-size:16px;font-weight:600;color:var(--ice)}
+header{display:grid;gap:6px}header p{margin:0;color:var(--muted);font-size:14px}
+.ill{color:var(--amber);font-size:12px;border:1px solid rgba(251,191,36,.55);border-radius:6px;padding:1px 8px;justify-self:start}
+.en{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate}
+.status{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;display:grid;gap:8px;border-bottom:1px solid var(--line);overflow-anchor:none}
+.verdict{display:flex;align-items:center;gap:10px;height:62px;overflow:hidden;padding:9px 12px;border:1px solid var(--line);border-inline-start:4px solid var(--st,var(--green));border-radius:10px;background:var(--panel)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--st,var(--green));box-shadow:0 0 0 4px color-mix(in srgb,var(--st,var(--green)) 22%,transparent)}
+.verdict b{font-family:var(--f-display);font-size:17px;white-space:nowrap;color:var(--st,var(--green));min-width:96px;flex:none}
+.verdict span#vWhy{font-size:13px;color:var(--ice);min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.m{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c,var(--cyan));border-radius:10px;padding:6px 9px;min-width:0;height:66px}
+.m small{display:block;font-size:12px;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m .v{font-family:var(--f-mono);font-size:19px;font-weight:600;direction:ltr;text-align:right;color:var(--white);font-variant-numeric:tabular-nums;white-space:nowrap}
+.m .v i{font-style:normal;font-size:12px;color:var(--muted);margin-left:3px}
+.m .tg{font-size:10px;color:var(--amber);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;min-width:0}
+.card p{margin:0;font-size:13.5px;color:var(--muted)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:14px;padding:5px 6px;font-size:13.5px;flex:1 1 0;min-width:0;text-align:center;font-family:var(--f-mono);direction:ltr}
+.chip[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+.spd{display:flex;gap:6px;justify-content:flex-start;direction:ltr}
+.spd button{border:1px solid var(--line);background:var(--panel-2);color:var(--muted);border-radius:8px;padding:2px 10px;font-family:var(--f-mono);font-size:13px}
+.spd button[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
+svg{display:block;width:100%;height:auto;direction:ltr}
+svg text{font-family:var(--f-body)}
+svg .m2{font-family:var(--f-mono)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn2{border:1px solid var(--green);background:transparent;color:var(--green);border-radius:10px;padding:8px;font-size:14px}
+.btn2.solid{background:var(--green);color:var(--bg);font-weight:600}
+.btn2.hot{border-color:var(--coral);color:var(--coral);background:color-mix(in srgb,var(--coral) 14%,var(--panel-2));font-weight:600}
+.ctl{display:grid;gap:4px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.ctl label output{font-family:var(--f-mono);color:var(--white);direction:ltr}
+input[type=range]{direction:ltr;width:100%;accent-color:var(--amber);height:28px;margin:0}
+.rng{display:flex;justify-content:space-between;direction:ltr;font-family:var(--f-mono);font-size:11px;color:var(--muted);margin-top:-4px}
+.formula{font-family:var(--f-mono);direction:ltr;text-align:center;background:#0b1a30;border-radius:10px;padding:8px;color:var(--ice);font-size:12.5px;line-height:1.7}
+.formula b{color:var(--cyan);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--muted);font-weight:500;font-size:12.5px}
+td{font-family:var(--f-mono);direction:ltr;font-variant-numeric:tabular-nums}
+tr.on td{color:var(--cyan)}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:8px 4px;font-family:var(--f-mono);font-size:14px;direction:ltr}
+.opt.ok{border-color:var(--green);color:var(--green)}
+.opt.no{border-color:var(--amber);color:var(--amber)}
+.ans{font-size:14px;color:var(--ice);min-height:4.8em;margin:0}
+.ans b{color:var(--green)}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.lg i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-inline-end:5px}
+.note{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
+.note p{margin:0}
+@media (max-width:380px){.m .v{font-size:16px}}
+.hl{box-shadow:0 0 0 3px var(--amber),0 0 24px rgba(251,191,36,.6)!important;border-radius:10px}
+.reset{border:1px solid var(--amber);background:transparent;color:var(--amber);border-radius:10px;padding:8px;font-size:14px}
+.flash{position:absolute;inset:auto 12px 64px;background:var(--amber);color:var(--bg);font-family:var(--f-display);font-weight:700;text-align:center;border-radius:10px;padding:6px;opacity:0;transition:opacity .25s;pointer-events:none}
+.flash.on{opacity:1}
+#secO{position:relative}#secO.rst{box-shadow:0 0 0 3px var(--amber),0 0 24px rgba(251,191,36,.5)}
+.alarm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-family:var(--f-mono);font-size:13px;color:var(--muted);direction:ltr}
+.alarm.on{border-color:#FBBF24;color:#FBBF24;background:rgba(251,191,36,.12)}
+.alarm.latch{border-color:#FBBF24;color:#FBBF24;background:#2a1f06}
+.alarm b{color:#fff;font-weight:600}.alarm .ack{margin-left:auto;font-family:var(--f-body);border:1px solid #FBBF24;color:#FBBF24;background:transparent;border-radius:8px;padding:4px 10px;font-size:13px}
+.alarm .ack:disabled{opacity:.35}
+.vals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.vals div{background:#0b1a30;border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:center}
+.vals small{display:block;font-size:12px;color:var(--muted)}
+.vals b{font-family:var(--f-mono);font-size:18px;direction:ltr;display:block}
+.opts{grid-template-columns:repeat(3,1fr)}#opts .opt{font-family:var(--f-body);direction:rtl}
+.spdrow{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.cmp{display:grid;gap:8px}.cmp .bar{height:18px;border-radius:9px}.cmp small{font-size:13px;color:var(--muted)}
+</style>
+
+<div class="wrap" dir="rtl" lang="ar">
+  <a class="back" href="../">→ كل أيام السلسلة</a>
+  <header>
+    <div class="eyebrow"><b>DAY 08</b> · Power System Stability · Interactive</div>
+    <h1>لماذا لا يستقر الجهد؟ <span class="en">OLTC</span> والنطاق الميت</h1>
+    <p>محوّل <span class="en">115/13.8 kV</span> بمبدّل خطوات تحت الحِمْل، وكل خطوة تغيّر الجهد <span class="en">1.25%</span>. لا يصدر أمر تغيير الخطوة إلا إذا خرج الجهد من النطاق الميت وبقي خارجه طوال زمن التأخير. غيّر عرض النطاق وشاهد متى يتأرجح المبدّل ومتى يستقر.</p>
+    <span class="ill">سيناريو محاكى · قيم توضيحية لأغراض تعليمية، وليست بيانات تشغيل فعلية</span>
+  </header>
+
+  <div class="status" aria-live="polite">
+    <div class="verdict" id="verdict"><span class="dot"></span><b id="vWord">تأرجح</b><span id="vWhy">…</span></div>
+    <div class="meters">
+      <div class="m" style="--c:var(--cyan)"><small>الخطوة TAP</small><div class="v"><span id="mT">10</span></div></div>
+      <div class="m" id="mVc" style="--c:#FB7185"><small>جهد القضيب</small><div class="v"><span id="mV">13.89</span><i>kV</i></div><div class="tg" id="mVt">خارج النطاق</div></div>
+      <div class="m" style="--c:var(--muted)"><small>عدد العمليات OPS</small><div class="v"><span id="mO">37</span></div></div>
+    </div>
+  </div>
+
+  <section class="card" aria-labelledby="h1s" id="secO">
+    <h2 id="h1s">١. المحوّل والمبدّل والجهد</h2>
+    <div class="alarm" id="alm"><span>⚠ ALARM</span><b>OLTC EXCESSIVE OPERATIONS</b><span id="almS">NORMAL</span><button class="ack" id="bAck" type="button" disabled>إقرار ACK</button></div>
+    <svg viewBox="0 0 520 240" aria-label="محوّل ومبدّل خطوات ومؤقت التأخير"><g id="ox"></g></svg>
+    <svg viewBox="0 0 520 220" aria-label="منحنى جهد القضيب مع النطاق الميت"><g id="tr"></g></svg>
+    <div class="ctl"><label for="sB"><span>النطاق الميت ±</span><output id="oB" class="en">±0.50%</output></label>
+      <input type="range" id="sB" min="0.25" max="1.5" step="0.05" value="0.5" aria-valuetext="±0.50%">
+      <div class="rng"><span>±0.25%</span><span>±0.625% = نصف خطوة</span><span>±1.50%</span></div></div>
+    <div class="chips" id="chips"><button class="chip" data-b="0.5" type="button">±0.5% (تأرجح)</button><button class="chip" data-b="1" type="button">±1% (مستقر)</button></div>
+    <div class="spdrow"><span>زمن التأخير <b class="en" style="color:#fff">30 s</b> · السرعة:</span><button class="chip" id="spd30" type="button" aria-pressed="true">زمن مضغوط ×30</button><button class="chip" id="spd1" type="button" aria-pressed="false">زمن حقيقي ×1</button></div>
+    <button class="reset" type="button" id="bRst">↺ إعادة الضبط: ±0.5% · TAP 10 · OPS 37</button>
+    <div class="flash" id="flash">تمت إعادة الضبط</div>
+  </section>
+
+  <section class="card" aria-labelledby="h2s">
+    <h2 id="h2s">٢. عرض النطاق مقابل تغيّر الجهد لكل خطوة</h2>
+    <div class="cmp"><small>عرض النطاق الميت (من الحد الأدنى إلى الأعلى)</small><div class="bar" id="cB" style="background:#22D3EE"></div><small>تغيّر الجهد لكل خطوة <span class="en">1.25% ≈ 0.17 kV</span></small><div class="bar" style="background:#FBBF24;width:41.667%"></div></div>
+    <div class="vals"><div><small>الحد الأدنى</small><b id="vL">13.73</b></div><div><small>الحد الأعلى</small><b id="vH">13.87</b></div><div><small>عرض النطاق</small><b id="vW">1.00%</b></div></div>
+    <p id="rule">…</p>
+    <div class="formula"><b>V(TAP) = 13.8 × (1 + 0.0125 × (n − 9.5)) kV</b><br>TAP 9 = 13.71375 · TAP 10 = 13.88625 kV<br><span style="color:#FBBF24">stable if 2 × DB ≥ 1.25% (no tap lands outside the band)</span></div>
+  </section>
+
+  <section class="card" aria-labelledby="h3s">
+    <h2 id="h3s">٣. الحالتان</h2>
+    <table><thead><tr><th>النطاق</th><th>الحدود kV</th><th>TAP 9 · 13.71</th><th>TAP 10 · 13.89</th></tr></thead>
+    <tbody><tr><td>±0.5%</td><td class="en">13.73 – 13.87</td><td style="color:#FB7185">تحت ← رفع</td><td style="color:#FB7185">فوق ← خفض</td></tr>
+    <tr><td>±1%</td><td class="en">13.66 – 13.94</td><td style="color:#34D399">مقبول</td><td style="color:#34D399">مقبول</td></tr></tbody></table>
+    <p>النطاق الأوسع يوقف التأرجح لكنه يقلل دقة تنظيم الجهد. الإعداد العملي يوازن بين الدقة وعدد عمليات المبدّل وتآكل تلامساته.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h4s">
+    <h2 id="h4s">٤. اختبار</h2>
+    <p>خطوة المبدّل <span class="en">1.25%</span>. أي نطاق ميت يمنع التأرجح؟</p>
+    <div class="opts" id="opts"><button class="opt" type="button" data-o="A">A · ±0.5%</button><button class="opt" type="button" data-o="B">B · ±0.6%</button><button class="opt" type="button" data-o="C">C · ±1%</button></div>
+    <p class="ans" id="ans">اختر إجابتك.</p>
+  </section>
+
+  <div class="note">
+    <p>النموذج: جهد المصدر <span class="en">115 kV</span> والحِمْل ثابتان، بلا تعويض لهبوط الجهد على الخط، والخطوة الأعلى تعطي جهداً أعلى على جهة <span class="en">13.8 kV</span> (الترقيم يختلف بين المصنّعين). زمن التأخير <span class="en">30 s</span> قيمة توضيحية. الإنذار يبقى مُثبّتاً حتى الإقرار وزوال السبب.</p>
+    <p>اليوم ٨ من سلسلة «استقرار الشبكة في ٣٠ يوماً» · م. موسى العكش، مدرب متعاون · <a href="../" style="color:var(--cyan)">كل الأيام</a></p>
+  </div>
+</div>
+
+<script>/* Day 08 drawing kit (OLTC & deadband). Pure functions -> SVG strings. Shared by video (and later sim). */
+const D8=(()=>{
+const V0=13.8,STEP=0.0125,H0=0.005,H1=0.01;
+const vTap=n=>V0*(1+STEP*(n-9.5));                 // TAP 9 = 13.71375, TAP 10 = 13.88625 (exact)
+const band=h=>[V0*(1-h),V0*(1+h)];
+const f2=v=>v.toFixed(2);
+const defs=`<defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<radialGradient id="spark"><stop offset="0" stop-color="#fff"/><stop offset=".4" stop-color="#FBBF24"/><stop offset="1" stop-color="#FBBF24" stop-opacity="0"/></radialGradient></defs>`;
+// transformer symbol: two overlapped windings
+function xfmr({cx,cy,r,col='#C7D7EE',fs=26,hv='115 kV',lv='13.8 kV'}){
+  return `<circle cx="${cx}" cy="${cy-r*0.55}" r="${r}" fill="none" stroke="${col}" stroke-width="5"/><circle cx="${cx}" cy="${cy+r*0.55}" r="${r}" fill="none" stroke="${col}" stroke-width="5"/>
+  <line x1="${cx}" x2="${cx}" y1="${cy-r*2.6}" y2="${cy-r*1.55}" stroke="${col}" stroke-width="5"/><line x1="${cx}" x2="${cx}" y1="${cy+r*1.55}" y2="${cy+r*2.6}" stroke="${col}" stroke-width="5"/>
+  <text x="${cx}" y="${cy-r*2.85}" text-anchor="middle" fill="#93A9C6" font-size="${fs}" class="m">${hv}</text><text x="${cx}" y="${cy+r*2.6+fs*1.1}" text-anchor="middle" fill="#fff" font-size="${fs}" class="m" font-weight="600">${lv}</text>
+  <path d="M${cx-r*1.5} ${cy+r*0.9} L${cx+r*1.5} ${cy-r*0.9}" stroke="#FBBF24" stroke-width="4"/><polygon points="${cx+r*1.5},${cy-r*0.9} ${cx+r*1.1},${cy-r*0.88} ${cx+r*1.38},${cy-r*0.56}" fill="#FBBF24"/>`}
+// tap selector arc: contacts n0..n1, arm at continuous position pos, spark k (0..1)
+function selector({cx,cy,R,pos,n0=7,n1=12,fs=26,spark=0,hot=0,cur}){
+  const a=n=>Math.PI*(1.15-0.3*(n-n0)/(n1-n0)*2.3/1.15*0.5);   // spread contacts over ~120°
+  const ang=n=>(-150+120*(n-n0)/(n1-n0))*Math.PI/180;
+  let s=`<path d="M${cx+R*Math.cos(ang(n0))} ${cy+R*Math.sin(ang(n0))} A${R} ${R} 0 0 1 ${cx+R*Math.cos(ang(n1))} ${cy+R*Math.sin(ang(n1))}" fill="none" stroke="#1F3A5f" stroke-width="10"/>`;
+  for(let n=n0;n<=n1;n++){const x=cx+R*Math.cos(ang(n)),y=cy+R*Math.sin(ang(n)),c=n===cur?'#22D3EE':'#93A9C6';
+    s+=`<circle cx="${x}" cy="${y}" r="${n===cur?15:11}" fill="${n===cur?'#22D3EE':'#0A1628'}" stroke="${hot&&n===cur?`rgb(251,${Math.round(191-120*hot)},36)`:c}" stroke-width="4"/>`;
+    s+=`<text x="${cx+(R+40)*Math.cos(ang(n))}" y="${cy+(R+40)*Math.sin(ang(n))+fs*0.35}" text-anchor="middle" fill="${c}" font-size="${fs}" class="m" ${n===cur?'font-weight="600"':''}>${n}</text>`}
+  const g=ang(pos),ax=cx+(R-6)*Math.cos(g),ay=cy+(R-6)*Math.sin(g);
+  s+=`<line x1="${cx}" y1="${cy}" x2="${ax}" y2="${ay}" stroke="#FBBF24" stroke-width="9" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="18" fill="#FBBF24"/>`;
+  if(spark>0)s+=`<circle cx="${ax}" cy="${ay}" r="${18+40*spark}" fill="url(#spark)" opacity="${spark}"/>`;
+  return s}
+// delay ring
+function ring({cx,cy,r,p,col='#FBBF24',fs=30,label}){
+  const a=-Math.PI/2+2*Math.PI*Math.min(p,0.9999),x=cx+r*Math.cos(a),y=cy+r*Math.sin(a),big=p>0.5?1:0;
+  return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#0A1628" stroke="#1F3A5f" stroke-width="10"/>`+(p>0.002?`<path d="M${cx} ${cy-r} A${r} ${r} 0 ${big} 1 ${x} ${y}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round"/>`:'')+
+  `<text x="${cx}" y="${cy+fs*0.35}" text-anchor="middle" fill="#fff" font-size="${fs}" class="m" font-weight="600">${label}</text>`}
+// voltage trend: samples [[x01,V]], y range
+function trend({x,y,w,h,pts,vmin,vmax,bandLo,bandHi,bandCol='#22D3EE',fs=24,showLbl=true,hl=0}){
+  const Y=v=>y+h-(v-vmin)/(vmax-vmin)*h; let s='';
+  s+=`<rect x="${x}" y="${Y(bandHi)}" width="${w}" height="${Y(bandLo)-Y(bandHi)}" fill="${bandCol}" opacity="${0.1+0.12*hl}"/>`;
+  [bandLo,bandHi].forEach(v=>s+=`<line x1="${x}" x2="${x+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="${bandCol}" stroke-width="${3+2*hl}" stroke-dasharray="14 10" ${hl?'filter="url(#glow)"':''}/>`);
+  s+=`<line x1="${x}" x2="${x+w}" y1="${Y(V0)}" y2="${Y(V0)}" stroke="#93A9C6" stroke-width="2" stroke-dasharray="3 8"/>`;
+  if(showLbl){s+=`<text x="${x+w+12}" y="${Y(bandHi)+fs*0.35}" fill="${bandCol}" font-size="${fs}" class="m">${f2(bandHi)}</text><text x="${x+w+12}" y="${Y(bandLo)+fs*0.35}" fill="${bandCol}" font-size="${fs}" class="m">${f2(bandLo)}</text><text x="${x+w+12}" y="${Y(V0)+fs*0.35}" fill="#93A9C6" font-size="${fs*0.9}" class="m">${f2(V0)}</text>`}
+  const d=pts.map((p,i)=>(i?'L':'M')+(x+p[0]*w).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
+  s+=`<path d="${d}" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>`;
+  return {svg:s,Y}}
+return {V0,STEP,H0,H1,vTap,band,f2,defs,xfmr,selector,ring,trend};
+})();
+</script>
+<script>
+(function(){
+const {V0,STEP,vTap,band,f2,xfmr,selector,ring,trend}=D8,$=id=>document.getElementById(id),DELAY=30;
+let S,speed=30,last=null;
+function init(){S={db:0.005,tap:10,pos:10,ops:37,timer:0,simT:0,hist:[],dirs:[],hunting:false,stoppedAt:null,alarm:false,acked:false,spark:0,reset:0};
+  for(let i=0;i<=120;i++)S.hist.push([-(120-i)*0.5,vTap(10)]);}
+const V=()=>vTap(S.tap),lim=()=>band(S.db),out=()=>{const [l,h]=lim(),v=V();return v<l-1e-12||v>h+1e-12};
+function step(dt){ // dt in simulated seconds
+  S.simT+=dt;const [l,h]=lim(),v=V();
+  if(out()){S.timer+=dt;if(S.timer>=DELAY){const d=v<l?1:-1;S.tap+=d;S.ops++;S.timer=0;S.spark=1;S.reset=1;S.dirs.push(d);if(S.dirs.length>4)S.dirs.shift();
+      const a=S.dirs;if(a.length>=3&&a.slice(-3).every((x,i,r)=>i===0||x===-r[i-1])){S.hunting=true;S.alarm=true;S.acked=false;S.stoppedAt=null}}}
+  else{if(S.timer>0)S.reset=1;S.timer=0;if(S.hunting&&S.stoppedAt===null)S.stoppedAt=S.simT;if(S.hunting&&S.simT-S.stoppedAt>=DELAY*2){S.hunting=false;S.dirs=[]}}
+  S.hist.push([S.simT,V()]);while(S.hist.length&&S.hist[0][0]<S.simT-60*Math.max(1,speed/30)*2)S.hist.shift();}
+function paint(){const [l,h]=lim(),v=V(),o=out(),pr=S.timer/DELAY,stopped=!S.hunting&&S.ops>37&&!o;
+  const st=S.hunting&&o?['تأرجح','#FB7185','النطاق أضيق من الخطوة: كل تصحيح يُخرج الجهد من الجهة الأخرى.']:o?['خارج النطاق','#FBBF24','المؤقت يعدّ: سيصدر أمر تغيير الخطوة عند انتهاء زمن التأخير.']:[S.hunting?'التأرجح يتوقف':'مستقر','#34D399','الجهد داخل النطاق الميت: لا أوامر لتغيير الخطوة.'];
+  $('vWord').textContent=st[0];$('vWhy').textContent=st[2];$('verdict').style.setProperty('--st',st[1]);
+  $('mT').textContent=S.tap;$('mV').textContent=f2(v);$('mO').textContent=S.ops;$('mVt').textContent=o?(v>h?'فوق النطاق':'تحت النطاق'):'داخل النطاق';$('mVc').style.setProperty('--c',o?'#FB7185':'#34D399');$('mV').style.color=o?'#FB7185':'#34D399';
+  const al=$('alm');al.className='alarm'+(S.alarm?(S.hunting?' on':' latch'):'');$('almS').textContent=S.alarm?(S.hunting?'ACTIVE':'LATCHED · ACK REQUIRED'):(S.acked?'ACKNOWLEDGED · NORMAL':'NORMAL');$('bAck').disabled=!S.alarm||S.hunting;
+  S.pos+=(S.tap-S.pos)*0.35;
+  $('ox').innerHTML=xfmr({cx:70,cy:118,r:26,fs:15})+selector({cx:250,cy:150,R:92,pos:S.pos,cur:S.tap,n0:7,n1:12,fs:15,spark:S.spark})+
+    ring({cx:440,cy:150,r:40,p:Math.min(pr,1),col:o?'#FBBF24':'#34D399',fs:17,label:o?Math.ceil(DELAY*(1-pr)-1e-6)+' s':'—'})+
+    (S.reset>0?`<circle cx="440" cy="150" r="46" fill="none" stroke="#fff" stroke-width="4" opacity="${S.reset}"/>`:'')+
+    `<text x="440" y="212" text-anchor="middle" fill="#93A9C6" font-size="13">زمن التأخير ${speed===30?'· مضغوط':''}</text><text x="250" y="226" text-anchor="middle" fill="${S.hunting?'#FB7185':'#93A9C6'}" font-size="14" class="m">${S.hunting&&o?'HUNTING':stopped?'HUNTING STOPPED':'TAP SELECTOR'}</text>`;
+  const span=Math.max(...S.hist.map(p=>p[0]))-S.hist[0][0]||1,t0=S.hist[0][0];
+  $('tr').innerHTML=trend({x:20,y:20,w:420,h:180,pts:S.hist.map(p=>[(p[0]-t0)/span,p[1]]),vmin:13.62,vmax:13.98,bandLo:l,bandHi:h,bandCol:o?'#22D3EE':'#34D399',fs:13}).svg+`<circle cx="440" cy="${20+180-(v-13.62)/0.36*180}" r="6" fill="${o?'#FB7185':'#34D399'}"/>`;
+  $('oB').textContent='±'+(S.db*100).toFixed(2)+'%';$('sB').setAttribute('aria-valuetext','±'+(S.db*100).toFixed(2)+'%');
+  $('vL').textContent=f2(l);$('vH').textContent=f2(h);$('vW').textContent=(2*S.db*100).toFixed(2)+'%';$('cB').style.width=Math.min(100,2*S.db*100/3*100)+'%';
+  const ok=2*S.db>=STEP-1e-12;$('rule').innerHTML=ok?`<b style="color:#34D399">عرض النطاق ${(2*S.db*100).toFixed(2)}% أكبر من تغيّر الجهد لكل خطوة 1.25%</b>: توجد خطوة تضع الجهد داخل النطاق، فلا تأرجح.`:`<b style="color:#FB7185">عرض النطاق ${(2*S.db*100).toFixed(2)}% أضيق من تغيّر الجهد لكل خطوة 1.25%</b>: لا توجد خطوة داخل النطاق، فيتأرجح المبدّل.`;
+  document.querySelectorAll('#chips .chip').forEach(c=>c.setAttribute('aria-pressed',Math.abs(+c.dataset.b/100-S.db)<1e-9));
+  S.spark*=0.85;S.reset*=0.85;}
+function frame(now){if(last!==null){const dt=Math.min(0.1,(now-last)/1000)*speed;let k=Math.ceil(dt/0.05);for(let i=0;i<k;i++)step(dt/k)}last=now;paint();requestAnimationFrame(frame)}
+function setB(b){S.db=Math.max(0.0025,Math.min(0.015,Math.round(+b*20)/20/100));$('sB').value=(S.db*100).toFixed(2);paint()}
+$('sB').addEventListener('input',()=>setB($('sB').value));
+document.querySelectorAll('#chips .chip').forEach(c=>c.onclick=()=>setB(c.dataset.b));
+$('spd30').onclick=()=>{speed=30;$('spd30').setAttribute('aria-pressed','true');$('spd1').setAttribute('aria-pressed','false')};
+$('spd1').onclick=()=>{speed=1;$('spd1').setAttribute('aria-pressed','true');$('spd30').setAttribute('aria-pressed','false')};
+$('bAck').onclick=()=>{if(!S.hunting){S.alarm=false;S.acked=true;paint()}};
+$('bRst').onclick=()=>{init();$('sB').value='0.50';paint();const s=$('secO');s.classList.add('rst');$('flash').classList.add('on');setTimeout(()=>{s.classList.remove('rst');$('flash').classList.remove('on')},1400)};
+document.querySelectorAll('#opts .opt').forEach(b=>b.onclick=()=>{document.querySelectorAll('#opts .opt').forEach(x=>x.className='opt'+(x.dataset.o==='C'?' ok':(x===b?' no':'')));
+  $('ans').innerHTML=(b.dataset.o==='C'?'<b>صحيح.</b> ':'الإجابة: <b>C · ±1%.</b> ')+'عرض <span class="en">±1%</span> هو <span class="en">2%</span>، أكبر من تغيّر الجهد لكل خطوة <span class="en">1.25%</span>. أما <span class="en">±0.6%</span> فعرضه <span class="en">1.2%</span>، وما زال أضيق.';setB(1)});
+init();requestAnimationFrame(frame);
+window.SIM={setB,run:s=>{for(let i=0;i<s*20;i++)step(0.05);paint()},reset:()=>$('bRst').click(),ack:()=>$('bAck').click(),pause:()=>{speed=0},
+  get:()=>({tap:S.tap,V:$('mV').textContent,lo:$('vL').textContent,hi:$('vH').textContent,ops:S.ops,hunting:S.hunting,alarm:S.alarm,state:$('vWord').textContent,db:S.db})};
+})();
+</script>
+</body>
+</html>
