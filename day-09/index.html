@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Booster أم Phase Shifter؟ توزيع القدرة بين خطين متوازيين</title>
+<meta name="description" content="بدّل بين Booster وPhase Shifter وشاهد توزيع القدرة غير الفعالة Q والفعالة P بين خطين متوازيين دون فصل أي منهما. اليوم ٩ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<link rel="canonical" href="https://akeshma.github.io/grid-stability/day-09/">
+<meta name="theme-color" content="#0A1628">
+<meta property="og:type" content="website"><meta property="og:site_name" content="استقرار الشبكة · ٣٠ يوماً"><meta property="og:locale" content="ar_SA">
+<meta property="og:title" content="كيف ننقل القدرة بين خطين دون فصلهما؟ Booster وPhase Shifter">
+<meta property="og:description" content="مقدار الجهد ← Q، وزاوية الطور ← P. اليوم ٩ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<meta property="og:url" content="https://akeshma.github.io/grid-stability/day-09/"><meta property="og:image" content="https://akeshma.github.io/grid-stability/day-09/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Booster أم Phase Shifter؟"><meta name="twitter:description" content="مقدار الجهد ← Q، وزاوية الطور ← P. اليوم ٩ من ٣٠."><meta name="twitter:image" content="https://akeshma.github.io/grid-stability/day-09/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
+</head>
+<body>
+<style>
+/* Day 05–08 sim shell (sim.css) + Day09 body. Colours: cyan = P / MW, violet = Q / MVAr, amber = injected ΔV / high loading, green = balanced/connected. */
+:root{--bg:#0A1628;--panel:#0F2038;--panel-2:#132a49;--line:#1F3A5f;--fg:#E8F0FA;--muted:#93A9C6;--white:#FFFFFF;
+--cyan:#22D3EE;--green:#34D399;--amber:#FBBF24;--coral:#FB7185;--ice:#C7D7EE;
+--f-display:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;--f-body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.65;
+background-image:linear-gradient(rgba(34,211,238,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.045) 1px,transparent 1px);background-size:54px 54px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:560px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px}
+.back{color:var(--cyan);text-decoration:none;font-size:14px;justify-self:start}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:var(--muted);direction:ltr;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eyebrow b{color:var(--cyan)}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance}
+h1{font-size:26px;font-weight:700}
+h2{font-size:16px;font-weight:600;color:var(--ice)}
+header{display:grid;gap:6px}header p{margin:0;color:var(--muted);font-size:14px}
+.ill{color:var(--amber);font-size:12px;border:1px solid rgba(251,191,36,.55);border-radius:6px;padding:1px 8px;justify-self:start}
+.en{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate}
+.status{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;display:grid;gap:8px;border-bottom:1px solid var(--line);overflow-anchor:none}
+.verdict{display:flex;align-items:center;gap:10px;height:62px;overflow:hidden;padding:9px 12px;border:1px solid var(--line);border-inline-start:4px solid var(--st,var(--green));border-radius:10px;background:var(--panel)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--st,var(--green));box-shadow:0 0 0 4px color-mix(in srgb,var(--st,var(--green)) 22%,transparent)}
+.verdict b{font-family:var(--f-display);font-size:17px;white-space:nowrap;color:var(--st,var(--green));min-width:96px;flex:none}
+.verdict span#vWhy{font-size:13px;color:var(--ice);min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.m{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c,var(--cyan));border-radius:10px;padding:6px 9px;min-width:0;height:66px}
+.m small{display:block;font-size:12px;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m .v{font-family:var(--f-mono);font-size:19px;font-weight:600;direction:ltr;text-align:right;color:var(--white);font-variant-numeric:tabular-nums;white-space:nowrap}
+.m .v i{font-style:normal;font-size:12px;color:var(--muted);margin-left:3px}
+.m .tg{font-size:10px;color:var(--amber);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;min-width:0}
+.card p{margin:0;font-size:13.5px;color:var(--muted)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:14px;padding:5px 6px;font-size:13.5px;flex:1 1 0;min-width:0;text-align:center;font-family:var(--f-mono);direction:ltr}
+.chip[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+.spd{display:flex;gap:6px;justify-content:flex-start;direction:ltr}
+.spd button{border:1px solid var(--line);background:var(--panel-2);color:var(--muted);border-radius:8px;padding:2px 10px;font-family:var(--f-mono);font-size:13px}
+.spd button[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
+svg{display:block;width:100%;height:auto;direction:ltr}
+svg text{font-family:var(--f-body)}
+svg .m2{font-family:var(--f-mono)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn2{border:1px solid var(--green);background:transparent;color:var(--green);border-radius:10px;padding:8px;font-size:14px}
+.btn2.solid{background:var(--green);color:var(--bg);font-weight:600}
+.btn2.hot{border-color:var(--coral);color:var(--coral);background:color-mix(in srgb,var(--coral) 14%,var(--panel-2));font-weight:600}
+.ctl{display:grid;gap:4px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.ctl label output{font-family:var(--f-mono);color:var(--white);direction:ltr}
+input[type=range]{direction:ltr;width:100%;accent-color:var(--amber);height:28px;margin:0}
+.rng{display:flex;justify-content:space-between;direction:ltr;font-family:var(--f-mono);font-size:11px;color:var(--muted);margin-top:-4px}
+.formula{font-family:var(--f-mono);direction:ltr;text-align:center;background:#0b1a30;border-radius:10px;padding:8px;color:var(--ice);font-size:12.5px;line-height:1.7}
+.formula b{color:var(--cyan);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--muted);font-weight:500;font-size:12.5px}
+td{font-family:var(--f-mono);direction:ltr;font-variant-numeric:tabular-nums}
+tr.on td{color:var(--cyan)}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:8px 4px;font-family:var(--f-mono);font-size:14px;direction:ltr}
+.opt.ok{border-color:var(--green);color:var(--green)}
+.opt.no{border-color:var(--amber);color:var(--amber)}
+.ans{font-size:14px;color:var(--ice);min-height:4.8em;margin:0}
+.ans b{color:var(--green)}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.lg i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-inline-end:5px}
+.note{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
+.note p{margin:0}
+@media (max-width:380px){.m .v{font-size:16px}}
+.hl{box-shadow:0 0 0 3px var(--amber),0 0 24px rgba(251,191,36,.6)!important;border-radius:10px}
+.reset{border:1px solid var(--amber);background:transparent;color:var(--amber);border-radius:10px;padding:8px;font-size:14px}
+.vals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.vals div{background:#0b1a30;border:1px solid var(--line);border-radius:10px;padding:6px 8px;text-align:center}
+.vals small{display:block;font-size:12px;color:var(--muted)}.vals b{font-family:var(--f-mono);font-size:18px;direction:ltr;display:block}
+.opts{grid-template-columns:repeat(3,1fr)}#opts .opt{font-family:var(--f-body);direction:rtl}
+.flash{text-align:center;color:var(--amber);font-size:13px;min-height:20px}
+</style>
+<div class="wrap" dir="rtl" lang="ar">
+  <a class="back" href="../">→ كل أيام السلسلة</a>
+  <header>
+    <div class="eyebrow"><b>DAY 09</b> · Power System Stability · Interactive</div>
+    <h1>كيف ننقل القدرة بين خطين دون فصلهما؟ <span class="en">Booster</span> و<span class="en">Phase Shifter</span></h1>
+    <p>خطان متوازيان بين قضيبين. الـ <span class="en">Booster</span> يحقن جهداً بنفس الطور فيغيّر <b>المقدار</b>، والـ <span class="en">Phase Shifter</span> يحقن جهداً متعامداً فيغيّر <b>الزاوية</b>. اختر الجهاز وحرّك الحقن وشاهد التوزيع.</p>
+    <span class="ill">نموذج تعليمي · قيم توضيحية لأغراض تعليمية، وليست حل تدفق أحمال أو بيانات تشغيل فعلية</span>
+  </header>
+  <div class="status" aria-live="polite">
+    <div class="verdict" id="verdict"><span class="dot"></span><b id="vWord">متوازن</b><span id="vWhy">…</span></div>
+    <div class="meters">
+      <div class="m" id="mAc" style="--c:var(--cyan)"><small>الخط A</small><div class="v"><span id="mA">50</span><i id="uA">MW</i></div><div class="tg" id="mAt">71.4%</div></div>
+      <div class="m" style="--c:var(--cyan)"><small>الخط B</small><div class="v"><span id="mB">50</span><i id="uB">MW</i></div><div class="tg" id="mBt">71.4%</div></div>
+      <div class="m" style="--c:var(--muted)"><small>المجموع</small><div class="v"><span id="mS">100</span><i id="uS">MW</i></div><div class="tg">ثابت</div></div>
+    </div>
+  </div>
+  <section class="card" aria-labelledby="h1s">
+    <h2 id="h1s">١. الخطان والجهاز</h2>
+    <div class="chips" id="mode"><button class="chip" data-m="ps" type="button" aria-pressed="true">Phase Shifter · P</button><button class="chip" data-m="bo" type="button" aria-pressed="false">Booster · Q</button></div>
+    <svg viewBox="0 0 520 330" id="dg" role="img" aria-label="مخطط الخطين"></svg>
+    <div class="ctl"><label for="sU">الحقن (توضيحي) <output id="oU" class="en">0%</output></label>
+      <input type="range" id="sU" min="0" max="100" step="1" value="0" aria-valuetext="0%"></div>
+    <div class="chips" id="pre"><button class="chip" data-u="100" type="button">حالة الافتتاحية 65/35</button><button class="chip" data-u="0" type="button">إعادة التوزيع 50/50</button></div>
+    <button class="reset" type="button" id="bRst">↺ إعادة الضبط: Phase Shifter · 50/50 MW</button>
+    <div class="flash" id="flash"></div>
+  </section>
+  <section class="card" aria-labelledby="h2s">
+    <h2 id="h2s">٢. المتجهات</h2>
+    <svg viewBox="0 0 520 220" id="ph" role="img" aria-label="متجهات الجهد"></svg>
+    <p id="phT">…</p>
+  </section>
+  <section class="card" aria-labelledby="h3s">
+    <h2 id="h3s">٣. القاعدة</h2>
+    <table><thead><tr><th>الجهاز</th><th>يغيّر</th><th>يؤثر أساساً في</th><th>المثال</th></tr></thead>
+    <tbody><tr><td class="en">Booster</td><td>مقدار الجهد</td><td style="color:#A78BFA">Q · MVAr</td><td class="en">15/15 → 25/5</td></tr>
+    <tr><td class="en">Phase Shifter</td><td>زاوية الطور</td><td style="color:#22D3EE">P · MW</td><td class="en">50/50 → 65/35</td></tr></tbody></table>
+    <p>تأثير أساسي، وليس فصلاً تاماً: الحقن المتعامد قد يغيّر المقدار قليلاً أيضاً، وP وQ مترابطان في الشبكات الفعلية.</p>
+  </section>
+  <section class="card" aria-labelledby="h4s">
+    <h2 id="h4s">٤. اختبار</h2>
+    <p>الخط A ‏<span class="en">92.9%</span> والخط B ‏<span class="en">50.0%</span> من حد مفترض <span class="en">70 MW</span>. أي خيار ينقل جزءاً من القدرة الفعالة إلى الخط B دون فصل؟</p>
+    <div class="opts" id="opts"><button class="opt" type="button" data-o="A">A · Booster</button><button class="opt" type="button" data-o="B">B · Phase Shifter</button><button class="opt" type="button" data-o="C">C · فتح قاطع A</button></div>
+    <p class="ans" id="ans">اختر إجابتك.</p>
+  </section>
+  <div class="note">
+    <p>النموذج: خطان متوازيان، المجموع ثابت (<span class="en">100 MW</span> أو <span class="en">30 MVAr</span>)، وحد تشغيل مفترض <span class="en">70 MW</span> لكل خط. التوزيع خطي مع الحقن لأغراض الشرح، وليس حل تدفق أحمال، ولا قيم زاوية أو خطوات فعلية.</p>
+    <p>اليوم ٩ من سلسلة «استقرار الشبكة في ٣٠ يوماً» · م. موسى العكش، مدرب متعاون · <a href="../" style="color:var(--cyan)">كل الأيام</a></p>
+  </div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id),LIM=70;let S;
+const init=()=>{S={m:'ps',u:0}};init();
+const vals=()=>S.m==='ps'?{A:50+15*S.u,B:50-15*S.u,un:'MW',T:100}:{A:15+10*S.u,B:15-10*S.u,un:'MVAr',T:30};
+const pct=x=>(100*x/LIM).toFixed(1)+'%',r0=x=>Math.round(x);
+const ar=(x1,y1,x2,y2,c,w)=>{const a=Math.atan2(y2-y1,x2-x1),h=w*3,bx=x2-h*Math.cos(a),by=y2-h*Math.sin(a),n=[-Math.sin(a),Math.cos(a)];
+  return `<line x1="${x1}" y1="${y1}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><path d="M${x2} ${y2}L${bx+n[0]*h*.6} ${by+n[1]*h*.6}L${bx-n[0]*h*.6} ${by-n[1]*h*.6}z" fill="${c}"/>`};
+const T=(x,y,s,c,fs=16,a='middle')=>`<text x="${x}" y="${y}" fill="${c}" font-size="${fs}" text-anchor="${a}" class="m">${s}</text>`;
+function draw(){const v=vals(),ps=S.m==='ps',hiA=ps&&v.A/LIM>0.85,cA=ps?(hiA?'#FBBF24':'#22D3EE'):'#A78BFA',cB=ps?'#22D3EE':'#A78BFA',ref=ps?65:25;
+  const line=(y,P,nm,c)=>{const w=2+8*P/ref;return `<line x1="70" y1="${y}" x2="450" y2="${y}" stroke="#1F3A5f" stroke-width="${w+6}" stroke-linecap="round"/><line x1="70" y1="${y}" x2="450" y2="${y}" stroke="${c}" stroke-width="${w}"/>`
+    +[100,420].map(x=>`<rect x="${x-10}" y="${y-10}" width="20" height="20" rx="3" fill="#22C55E"/>`).join('')+T(300,y-34,nm+(ps?' · '+pct(P):''),'#93A9C6',14)+T(300,y-12,r0(P)+' '+v.un,'#fff',22)};
+  let s=`<rect x="0" y="0" width="520" height="330" rx="16" fill="#0F2038" stroke="#1F3A5f"/><rect x="60" y="40" width="10" height="260" fill="#93A9C6"/><rect x="450" y="40" width="10" height="260" fill="#93A9C6"/>`+T(65,30,'BUS 1','#93A9C6',13)+T(455,30,'BUS 2','#93A9C6',13);
+  s+=line(110,v.A,'LINE A',cA)+line(250,v.B,'LINE B',cB);
+  s+=`<circle cx="176" cy="110" r="14" fill="#0F2038" stroke="#FBBF24" stroke-width="3"/><circle cx="192" cy="110" r="14" fill="none" stroke="#FBBF24" stroke-width="3"/>`+T(184,84,ps?'PHASE SHIFTER':'BOOSTER','#FBBF24',12);
+  s+=T(260,318,'BOTH LINES CLOSED · Σ '+r0(v.A+v.B)+' '+v.un,'#22C55E',13);$('dg').innerHTML=s;
+  const d=60*S.u,ox=60,oy=150,L=260;let p=ar(ox,oy+(ps?0:20),ox+L,oy+(ps?0:20),'#22D3EE',5);
+  if(S.u>0.02){p=(ps?ar(ox,oy,ox+L,oy-d*1.3,'#fff',6):ar(ox,oy,ox+L+d*1.5,oy,'#fff',6))+p+(ps?ar(ox+L,oy,ox+L,oy-d*1.3,'#FBBF24',5):ar(ox+L,oy+20,ox+L+d*1.5,oy+20,'#FBBF24',5))}
+  p+=T(ox+L*0.45,oy+(ps?28:48),'V','#22D3EE',16);if(S.u>0.2)p+=ps?T(ox+L+22,oy-d*0.65,'ΔV','#FBBF24',15,'start')+T(ox+L-20,oy-d*1.3-8,'V′','#fff',15,'end'):T(ox+L+d*0.75,oy+48,'ΔV','#FBBF24',15)+T(ox+L+d*1.5,oy-14,'V′','#fff',15);
+  $('ph').innerHTML=`<rect x="0" y="0" width="520" height="220" rx="16" fill="#0F2038" stroke="#1F3A5f"/>`+p;
+  $('phT').textContent=ps?'الحقن متعامد على V فتدور V′ بزاوية θ (مع تغيّر بسيط في المقدار). النتيجة الأساسية: يتغير توزيع القدرة الفعالة P.':'الحقن بنفس طور V فيزداد مقدار V′ دون تغيّر الزاوية. النتيجة الأساسية: يتغير توزيع القدرة غير الفعالة Q.';
+  $('mA').textContent=r0(v.A);$('mB').textContent=r0(v.B);$('mS').textContent=r0(v.A+v.B);['uA','uB','uS'].forEach(i=>$(i).textContent=v.un);
+  $('mAt').textContent=ps?pct(v.A):'';$('mBt').textContent=ps?pct(v.B):'';$('mAc').style.setProperty('--c',cA);
+  const bal=Math.abs(v.A-v.B)<0.5;$('verdict').style.setProperty('--st',ps&&hiA?'#FBBF24':(bal?'#34D399':'#22D3EE'));
+  $('vWord').textContent=ps?(hiA?'تحميل مرتفع':(bal?'متوازن':'إعادة توزيع')):'توزيع Q';
+  $('vWhy').textContent=ps?(hiA?`الخط A عند ${pct(v.A)} من الحد المفترض. حرّك الحقن نحو 0% لإعادة التوزيع.`:'الخطان متصلان، والمجموع ثابت 100 MW.'):'الـ Booster يغيّر أساساً توزيع Q بين الخطين، والمجموع 30 MVAr.';
+  $('oU').textContent=Math.round(S.u*100)+'%';$('sU').value=Math.round(S.u*100);$('sU').setAttribute('aria-valuetext',Math.round(S.u*100)+'%');
+  document.querySelectorAll('#mode .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.m===S.m));
+  $('pre').style.display=ps?'':'none';}
+$('sU').oninput=e=>{S.u=+e.target.value/100;draw()};
+document.querySelectorAll('#mode .chip').forEach(c=>c.onclick=()=>{S.m=c.dataset.m;draw()});
+document.querySelectorAll('#pre .chip').forEach(c=>c.onclick=()=>{S.u=+c.dataset.u/100;draw()});
+$('bRst').onclick=()=>{init();draw();$('flash').textContent='تمت إعادة الضبط';setTimeout(()=>$('flash').textContent='',1500)};
+document.querySelectorAll('#opts .opt').forEach(b=>b.onclick=()=>{document.querySelectorAll('#opts .opt').forEach(x=>x.className='opt'+(x.dataset.o==='B'?' ok':(x===b?' no':'')));
+  $('ans').innerHTML=(b.dataset.o==='B'?'<b>صحيح.</b> ':'<b>الإجابة B.</b> ')+'تغيير زاوية الطور يعيد توزيع القدرة الفعالة (65/35 ← 50/50 MW) والخطان متصلان. الـ Booster يؤثر أساساً في Q، وفتح القاطع يفصل الخط.'});
+draw();window.__S=()=>({S,v:vals()});window.__set=(m,u)=>{S.m=m;S.u=u;draw()};
+})();
+</script>
+</body></html>
