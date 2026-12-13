@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>منحنى قدرة المولّد: حدود التشغيل الآمن · محاكاة</title>
+<meta name="description" content="اسحب نقطة التشغيل على منحنى قدرة المولّد، وراقب الحدود الأربعة: الجزء الثابت، الإثارة، تحت الإثارة، والتوربينة. اليوم ١٣ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<link rel="canonical" href="https://akeshma.github.io/grid-stability/day-13/">
+<meta name="theme-color" content="#0A1628">
+<meta property="og:type" content="website"><meta property="og:site_name" content="استقرار الشبكة · ٣٠ يوماً"><meta property="og:locale" content="ar_SA">
+<meta property="og:title" content="التوربينة تتحمّل 90 MW… فلماذا الإنذار عند 70 MW؟">
+<meta property="og:description" content="منحنى قدرة المولّد وحدوده الأربعة: جرّبها بنفسك. اليوم ١٣ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<meta property="og:url" content="https://akeshma.github.io/grid-stability/day-13/"><meta property="og:image" content="https://akeshma.github.io/grid-stability/day-13/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="منحنى قدرة المولّد: جرّبه بنفسك"><meta name="twitter:description" content="أربعة حدود تحرس منطقة التشغيل الآمن. اليوم ١٣ من ٣٠."><meta name="twitter:image" content="https://akeshma.github.io/grid-stability/day-13/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
+</head>
+<body>
+<style>
+/* Day 05–12 sim shell (sim.css) + Day13 body. Series accent (Generation Control, Days 11–13) = amber. Limit colours = course: stator #ff6b6b, field #ff9f43, UEL #4ea1ff, turbine #3ddc97. */
+:root{--bg:#0A1628;--panel:#0F2038;--panel-2:#132a49;--line:#1F3A5f;--fg:#E8F0FA;--muted:#93A9C6;--white:#FFFFFF;
+--cyan:#22D3EE;--green:#34D399;--amber:#FBBF24;--coral:#FB7185;--ice:#C7D7EE;
+--f-display:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;--f-body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.65;
+background-image:linear-gradient(rgba(34,211,238,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.045) 1px,transparent 1px);background-size:54px 54px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:560px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px}
+.back{color:var(--cyan);text-decoration:none;font-size:14px;justify-self:start}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:var(--muted);direction:ltr;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eyebrow b{color:var(--cyan)}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance}
+h1{font-size:26px;font-weight:700}
+h2{font-size:16px;font-weight:600;color:var(--ice)}
+header{display:grid;gap:6px}header p{margin:0;color:var(--muted);font-size:14px}
+.ill{color:var(--amber);font-size:12px;border:1px solid rgba(251,191,36,.55);border-radius:6px;padding:1px 8px;justify-self:start}
+.en{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate}
+.status{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;display:grid;gap:8px;border-bottom:1px solid var(--line);overflow-anchor:none}
+.verdict{display:flex;align-items:center;gap:10px;height:62px;overflow:hidden;padding:9px 12px;border:1px solid var(--line);border-inline-start:4px solid var(--st,var(--green));border-radius:10px;background:var(--panel)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--st,var(--green));box-shadow:0 0 0 4px color-mix(in srgb,var(--st,var(--green)) 22%,transparent)}
+.verdict b{font-family:var(--f-display);font-size:17px;white-space:nowrap;color:var(--st,var(--green));min-width:96px;flex:none}
+.verdict span#vWhy{font-size:13px;color:var(--ice);min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.m{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c,var(--cyan));border-radius:10px;padding:6px 9px;min-width:0;height:66px}
+.m small{display:block;font-size:12px;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m .v{font-family:var(--f-mono);font-size:19px;font-weight:600;direction:ltr;text-align:right;color:var(--white);font-variant-numeric:tabular-nums;white-space:nowrap}
+.m .v i{font-style:normal;font-size:12px;color:var(--muted);margin-left:3px}
+.m .tg{font-size:10px;color:var(--amber);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;min-width:0}
+.card p{margin:0;font-size:13.5px;color:var(--muted)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:14px;padding:5px 6px;font-size:13.5px;flex:1 1 0;min-width:0;text-align:center;font-family:var(--f-mono);direction:ltr}
+.chip[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+.spd{display:flex;gap:6px;justify-content:flex-start;direction:ltr}
+.spd button{border:1px solid var(--line);background:var(--panel-2);color:var(--muted);border-radius:8px;padding:2px 10px;font-family:var(--f-mono);font-size:13px}
+.spd button[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
+svg{display:block;width:100%;height:auto;direction:ltr}
+svg text{font-family:var(--f-body)}
+svg .m2{font-family:var(--f-mono)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn2{border:1px solid var(--green);background:transparent;color:var(--green);border-radius:10px;padding:8px;font-size:14px}
+.btn2.solid{background:var(--green);color:var(--bg);font-weight:600}
+.btn2.hot{border-color:var(--coral);color:var(--coral);background:color-mix(in srgb,var(--coral) 14%,var(--panel-2));font-weight:600}
+.ctl{display:grid;gap:4px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.ctl label output{font-family:var(--f-mono);color:var(--white);direction:ltr}
+input[type=range]{direction:ltr;width:100%;accent-color:var(--amber);height:28px;margin:0}
+.rng{display:flex;justify-content:space-between;direction:ltr;font-family:var(--f-mono);font-size:11px;color:var(--muted);margin-top:-4px}
+.formula{font-family:var(--f-mono);direction:ltr;text-align:center;background:#0b1a30;border-radius:10px;padding:8px;color:var(--ice);font-size:12.5px;line-height:1.7}
+.formula b{color:var(--cyan);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--muted);font-weight:500;font-size:12.5px}
+td{font-family:var(--f-mono);direction:ltr;font-variant-numeric:tabular-nums}
+tr.on td{color:var(--cyan)}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:8px 4px;font-family:var(--f-mono);font-size:14px;direction:ltr}
+.opt.ok{border-color:var(--green);color:var(--green)}
+.opt.no{border-color:var(--amber);color:var(--amber)}
+.ans{font-size:14px;color:var(--ice);min-height:4.8em;margin:0}
+.ans b{color:var(--green)}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.lg i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-inline-end:5px}
+.note{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
+.note p{margin:0}
+@media (max-width:380px){.m .v{font-size:16px}}
+.hl{box-shadow:0 0 0 3px var(--amber),0 0 24px rgba(251,191,36,.6)!important;border-radius:10px}
+.eyebrow b{color:var(--amber)}.back{color:var(--amber)}
+.meters{grid-template-columns:repeat(3,1fr)}
+.knob{display:grid;gap:6px;background:#0b1a30;border:1px solid var(--line);border-inline-start:4px solid var(--c);border-radius:10px;padding:8px 10px}
+.knob .hd{display:grid;gap:0}.knob .hd b{font-family:var(--f-display);font-size:15px}.knob .hd small{font-family:var(--f-mono);font-size:11px;color:var(--c);direction:ltr}
+.knob input{accent-color:var(--c)}
+.pm{display:grid;direction:ltr;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center}.pm button{height:36px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);font-family:var(--f-mono);font-size:18px}
+.pre{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.pre button{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:7px 4px;font-size:13px}
+.pre button[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
+.next{border:1px solid var(--amber);background:var(--amber);color:var(--bg);border-radius:10px;padding:9px;font-size:15px;font-weight:600;font-family:var(--f-body)}
+.reset{border:1px solid var(--muted);background:transparent;color:var(--muted);border-radius:10px;padding:8px;font-size:14px}
+.lims{display:grid;gap:6px}
+.lim{display:grid;grid-template-columns:12px 1fr auto;gap:8px;align-items:center;background:#0b1a30;border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+.lim i{width:12px;height:12px;border-radius:3px;background:var(--c)}.lim b{font-size:14px}.lim small{display:block;font-size:11.5px;color:var(--muted)}
+.lim span{font-family:var(--f-mono);font-size:13px;direction:ltr;white-space:nowrap;color:var(--green)}
+.lim.bad{border-color:#FB923C;box-shadow:0 0 0 1px #FB923C}.lim.bad span{color:#FB923C}
+#cv{touch-action:none;cursor:crosshair}
+.opts{grid-template-columns:repeat(3,1fr)}#opts .opt{font-family:var(--f-body);direction:rtl}
+.m.flash{box-shadow:0 0 0 2px var(--c),0 0 18px var(--c)}
+h1,h2{text-wrap:balance}p,li{text-wrap:pretty}
+#vWhy{white-space:pre-line}
+p .en{white-space:nowrap}p .en,li .en,h1 .en,h2 .en,small .en,.knob b .en,.lim .en{font-family:var(--f-body)}
+</style>
+<div class="wrap" dir="rtl" lang="ar">
+  <a class="back" href="../">→ كل أيام السلسلة</a>
+  <header>
+    <div class="eyebrow"><b>DAY 13</b> · Power System Stability · Interactive</div>
+    <h1>التوربينة تتحمّل <span class="en">90 MW</span>…&rlm;<br>فلماذا الإنذار عند <span class="en">70 MW</span>؟</h1>
+    <p>مولّد <span class="en">100 MVA</span> بجهد <span class="en">13.8 kV</span> على شبكة قوية،<br>والمنحنى يرسم كل نقطة تشغيل آمنة (<span class="en">D-Curve</span>).</p>
+    <p>اسحب النقطة على المنحنى، أو استخدم منظّم السرعة ونظام الإثارة.</p>
+    <span class="ill">محاكي تدريب · منحنى توضيحي، وليس منحنى وحدة&nbsp;فعلية</span>
+  </header>
+  <div class="status" aria-live="polite">
+    <div class="verdict" id="verdict"><span class="dot"></span><b id="vWord">…</b><span id="vWhy">…</span></div>
+    <div class="meters">
+      <div class="m" id="mP" style="--c:var(--amber)"><small>القدرة الفعّالة</small><div class="v"><span id="oP">50.0</span><i>MW</i></div><div class="tg" id="dP">&nbsp;</div></div>
+      <div class="m" id="mQ" style="--c:var(--cyan)"><small>القدرة غير الفعّالة</small><div class="v"><span id="oQ">+82.0</span><i>MVAr</i></div><div class="tg" id="dQ">&nbsp;</div></div>
+      <div class="m" id="mS" style="--c:#A78BFA"><small>القدرة الظاهرية</small><div class="v"><span id="oS">96.0</span><i>MVA</i></div><div class="tg" id="dS">&nbsp;</div></div>
+    </div>
+  </div>
+  <section class="card" aria-labelledby="h1s">
+    <h2 id="h1s">١. منحنى قدرة المولّد</h2>
+    <svg viewBox="0 0 520 440" id="cv" role="img" aria-label="منحنى قدرة المولّد: القدرة الفعّالة رأسياً والقدرة غير الفعّالة أفقياً، مع الحدود الأربعة ونقطة التشغيل"></svg>
+    <p>المنطقة الملوّنة هي التشغيل الآمن.<br>يمين المحور: المولّد يصدّر القدرة غير الفعّالة (فوق الإثارة)، ويساره: يمتصها (تحت الإثارة).</p>
+  </section>
+  <section class="card" aria-labelledby="h2s">
+    <h2 id="h2s">٢. الحدود الأربعة</h2>
+    <div class="lims" id="lims"></div>
+  </section>
+  <section class="card" aria-labelledby="h3s">
+    <h2 id="h3s">٣. المقبضان والحالات</h2>
+    <div class="knob" style="--c:var(--amber)">
+      <div class="hd"><b>منظّم السرعة · دخل التوربينة</b><small>GOVERNOR · MW SETPOINT</small></div>
+      <div class="pm"><button type="button" id="gm" aria-label="خفض دخل التوربينة">−</button><input type="range" id="sG" min="0" max="100" step="1" value="50" aria-label="دخل التوربينة بالميغاواط"><button type="button" id="gp" aria-label="رفع دخل التوربينة">+</button></div>
+      <div class="rng"><span>0 MW</span><output id="oG" class="en" style="color:var(--amber)">50 MW</output><span>100 MW</span></div>
+    </div>
+    <div class="knob" style="--c:var(--cyan)">
+      <div class="hd"><b>نظام الإثارة · تيار المجال</b><small>EXCITATION · E (p.u.)</small></div>
+      <div class="pm"><button type="button" id="em" aria-label="خفض الإثارة">−</button><input type="range" id="sE" min="0.60" max="2.10" step="0.005" value="1.887" aria-label="الإثارة E بالوحدة النسبية"><button type="button" id="ep" aria-label="رفع الإثارة">+</button></div>
+      <div class="rng"><span>0.60</span><output id="oE" class="en" style="color:var(--cyan)">E = 1.887</output><span>2.10</span></div>
+    </div>
+    <div class="pre" id="pre"></div>
+    <button class="next" type="button" id="bNext">الحالة التالية ←</button>
+    <button class="reset" type="button" id="bRst">↺ إعادة الضبط إلى البداية</button>
+  </section>
+  <section class="card" aria-labelledby="h4s">
+    <h2 id="h4s">٤. الخلاصة</h2>
+    <table><thead><tr><th>الحالة</th><th>MW</th><th>MVAr</th><th>MVA</th><th>E</th></tr></thead><tbody id="tb"></tbody></table>
+    <div class="formula">S = √(P² + Q²) ≤ 100 MVA<br>E = √((1 + Q)² + P²) ≤ 1.90 p.u.<br>Q ≥ −45 + 0.2·P MVAr · P ≤ 90 MW<br><b>X<sub>s</sub> = 1.0 p.u. · V = 1.00 p.u. · 100 MVA</b></div>
+    <p>عند <span class="en">70 MW</span> يسمح حد الجزء الثابت بالقدرة غير الفعّالة حتى <span class="en">+71.4 MVAr</span> فقط.<br>لذلك كان الحل: نرفع الحِمْل ونخفض الإثارة إلى <span class="en">+65.0 MVAr</span>، والباقي من مصدر آخر.</p>
+  </section>
+  <section class="card" aria-labelledby="h5s">
+    <h2 id="h5s">٥. اختبار</h2>
+    <p>عند <span class="en">70 MW</span>، ما أقصى قيمة للقدرة غير الفعّالة<br>يسمح بها حد الجزء الثابت؟</p>
+    <div class="opts" id="opts"><button class="opt" type="button" data-o="A"><span class="en">A · +75.3</span></button><button class="opt" type="button" data-o="B"><span class="en">B · +71.4</span></button><button class="opt" type="button" data-o="C"><span class="en">C · +90.0</span></button></div>
+    <p class="ans" id="ans">اختر إجابتك.</p>
+  </section>
+  <div class="note">
+    <p>المنحنى من الدرس ٢ في الكورس (العرض ٤)، وهو توضيحي: مولّد <span class="en">100 MVA · 13.8 kV · 60 Hz</span>، الممانعة التزامنية <span class="en">Xs = 1.0 p.u.</span>، والشبكة القوية تثبّت الجهد عند <span class="en">1.00 p.u.</span>. حد الجزء الثابت دائرة <span class="en">100 MVA</span> (تسخين ملفات الجزء الثابت). حد تيار الإثارة دائرة مركزها <span class="en">−100 MVAr</span> ونصف قطرها <span class="en">190</span> (أي <span class="en">E ≤ 1.90 p.u.</span>)، ويقيّد التصدير خاصة عند الأحمال المنخفضة. حد تحت الإثارة يقيّد الامتصاص حفاظاً على الاستقرار وتسخين أطراف الجزء الثابت. حد التوربينة <span class="en">90 MW</span>. حدود كل وحدة حقيقية تختلف وتُؤخذ من بيانات الصانع.</p>
+    <p>اليوم ١٣ من سلسلة «استقرار الشبكة في ٣٠ يوماً» · محور التحكم في التوليد (الأيام ١١–١٣) · م. موسى العكش، مدرب متعاون · <a href="../" style="color:var(--amber)">كل الأيام</a></p>
+  </div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+// ---- model (course Lesson 2 Demo 4): pu on 100 MVA, V=1, Xs=1. P=E sinδ, Q=E cosδ − 1 ⇒ E=√((1+Q)²+P²) ----
+const SB=100,TB=.9,EMAX=1.9,uel=p=>-.45+.2*p;
+const fromE=(Pmw,E)=>{const p=Pmw/SB;if(p>=E)return null;const d=Math.asin(p/E);return pq(Pmw,(E*Math.cos(d)-1)*SB)};
+function pq(Pmw,Qm){const p=Pmw/SB,q=Qm/SB;return {P:Pmw,Q:Qm,S:Math.hypot(Pmw,Qm),E:Math.hypot(1+q,p),d:Math.atan2(p,1+q)*180/Math.PI}}
+const LIM=st=>{const p=st.P/SB,q=st.Q/SB;return [
+  ['st','#ff6b6b','تيار الجزء الثابت','دائرة 100 MVA · تسخين الملفات',st.S<=100+1e-9,`${st.S.toFixed(1)} / 100.0 MVA`],
+  ['fd','#ff9f43','تيار الإثارة','E ≤ 1.90 · يقيّد التصدير',st.E<=EMAX+1e-9,`E ${st.E.toFixed(3)} / 1.900`],
+  ['uel','#4ea1ff','حد تحت الإثارة','يقيّد الامتصاص · الاستقرار',q>=uel(p)-1e-9,`${f1(st.Q)} ≥ ${f1(uel(p)*SB)} MVAr`],
+  ['tb','#3ddc97','حد التوربينة','أقصى قدرة ميكانيكية',st.P<=90+1e-9,`${st.P.toFixed(1)} / 90.0 MW`]]};
+const E0=Math.hypot(1.82,.5);
+const PRE=[['البداية · دعم الجهد',50,82],['أمر 70 MW · الإثارة ثابتة',...(()=>{const s=fromE(70,E0);return [s.P,s.Q]})()],['الحل · 70 MW و +65.0',70,65],
+  ['حد الإثارة · 40 MW',40,(Math.sqrt(3.61-.16)-1)*SB],['حد تحت الإثارة · 60 MW',60,uel(.6)*SB],['حد التوربينة · 90 MW',90,30]];
+const f1=x=>(x>=0.05?'+':x<=-0.05?'−':'')+Math.abs(x).toFixed(1),fd=(x,u)=>Math.abs(x)<0.05?'± 0':(x>0?'+':'−')+Math.abs(x).toFixed(1)+' '+u,L=t=>'<span class="en">'+t+'</span>';
+let cur=pq(50,82),step=0,raf=null;
+// ---- curve geometry ----
+const WR=s=>s.replace(/([0-9.+]+ MW|\+[0-9.]+)/g,m=>'<span class="en">'+m+'</span>');
+const W=520,H=440,OX=180,OY=400,K=300,cx=q=>OX+K*q,cy=p=>OY-K*p,toPQ=(x,y)=>[(OY-y)/K,(x-OX)/K];
+function base(){
+  const pth=f=>{let a=[];for(let i=0;i<=90;i++){const r=f(i/90);if(r)a.push(r.map(v=>v.toFixed(1)).join(' '))}return 'M'+a.join('L')};
+  const Lb=[],Rb=[];for(let i=0;i<=45;i++){const p=TB*i/45;Rb.push([cx(Math.min(Math.sqrt(1-p*p),Math.sqrt(EMAX*EMAX-p*p)-1)),cy(p)]);Lb.push([cx(Math.max(uel(p),-Math.sqrt(1-p*p))),cy(p)])}
+  let s=`<defs><clipPath id="c"><rect x="8" y="8" width="${W-16}" height="${OY-2}"/></clipPath><filter id="gl"><feGaussianBlur stdDeviation="5"/></filter></defs><rect width="${W}" height="${H}" rx="10" fill="#050b17"/>`;
+  s+=`<g clip-path="url(#c)"><path d="M${Rb.map(a=>a.join(' ')).join('L')}L${Lb.reverse().map(a=>a.join(' ')).join('L')}Z" fill="#FBBF24" fill-opacity=".14"/>`;
+  s+=`<path id="lst" d="${pth(u=>{const t=Math.PI*u;return[cx(Math.cos(t)),cy(Math.sin(t))]})}" fill="none" stroke="#ff6b6b" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+  s+=`<path id="lfd" d="${pth(u=>{const p=1.3*u,q=Math.sqrt(EMAX*EMAX-p*p)-1;return[cx(q),cy(p)]})}" fill="none" stroke="#ff9f43" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+  s+=`<line id="luel" x1="${cx(uel(0))}" y1="${cy(0)}" x2="${cx(uel(1.3))}" y2="${cy(1.3)}" stroke="#4ea1ff" stroke-width="2.5" stroke-dasharray="7 5"/>`;
+  s+=`<line id="ltb" x1="10" y1="${cy(TB)}" x2="${W-10}" y2="${cy(TB)}" stroke="#3ddc97" stroke-width="2.5" stroke-dasharray="7 5"/></g>`;
+  s+=`<line x1="10" y1="${OY}" x2="${W-10}" y2="${OY}" stroke="#5d7799"/><line x1="${OX}" y1="${OY}" x2="${OX}" y2="12" stroke="#5d7799"/>`;
+  for(let v=-50;v<=100;v+=50)if(v)s+=`<text x="${cx(v/100)}" y="${OY+18}" text-anchor="middle" class="m2" font-size="12" fill="#93A9C6">${v>0?'+':v<0?'−':''}${Math.abs(v)}</text>`;
+  for(let v=25;v<=100;v+=25)s+=`<text x="${OX-6}" y="${cy(v/100)+4}" text-anchor="end" class="m2" font-size="12" fill="#93A9C6">${v}</text>`;
+  s+=`<text x="${W-12}" y="${OY+34}" text-anchor="end" class="m2" font-size="13" fill="#22D3EE">+ MVAr</text><text x="12" y="${OY+34}" class="m2" font-size="13" fill="#93A9C6">− MVAr</text><text x="${OX-8}" y="24" text-anchor="end" class="m2" font-size="14" font-weight="600" fill="#FBBF24">MW</text><text x="${W-14}" y="${cy(TB)-8}" text-anchor="end" class="m2" font-size="12" fill="#3ddc97">90 MW</text>`;
+  return s;
+}
+const BASE=base();
+function draw(st){
+  const bad=LIM(st).filter(l=>!l[4]),c=bad.length?'#FB923C':'#22D3EE',x=cx(st.Q/SB),y=cy(st.P/SB);
+  let s=BASE+`<line x1="${OX}" y1="${OY}" x2="${x}" y2="${y}" stroke="${st.S>100?'#FB923C':'#A78BFA'}" stroke-width="3"/><text x="${(OX+x)/2-8}" y="${(OY+y)/2-8}" text-anchor="end" class="m2" font-size="14" font-weight="600" fill="${st.S>100?'#FB923C':'#A78BFA'}">${st.S.toFixed(1)} MVA</text>`;
+  s+=`<circle cx="${x}" cy="${y}" r="16" fill="${c}" opacity=".4" filter="url(#gl)"/><circle cx="${x}" cy="${y}" r="9" fill="${c}" stroke="#fff" stroke-width="2.5"/>`;
+  $('cv').innerHTML=s;
+  bad.forEach(l=>{const e=$('l'+l[0]);if(e){e.setAttribute('stroke-width','5');e.setAttribute('stroke-dasharray','none')}});
+  $('oP').textContent=st.P.toFixed(1);$('oQ').textContent=f1(st.Q);$('oS').textContent=st.S.toFixed(1);
+  $('dP').innerHTML=L(fd(st.P-50,'MW'));$('dQ').innerHTML=L(fd(st.Q-82,'MVAr'));$('dS').innerHTML=L(st.S>100?'> 100 MVA':fd(st.S-96.04,'MVA'));
+  $('mS').style.setProperty('--c',st.S>100?'#FB923C':'#A78BFA');
+  $('lims').innerHTML=LIM(st).map(([k,col,n,d,ok,v])=>`<div class="lim${ok?'':' bad'}" style="--c:${col}"><i></i><div><b>${ok?'✓':'⚠'} ${n}</b><small>${d}</small></div><span>${v}</span></div>`).join('');
+  $('sG').value=st.P;$('sE').value=st.E;$('oG').textContent=st.P.toFixed(0)+' MW';$('oE').textContent='E = '+st.E.toFixed(3);
+  const names=bad.map(l=>l[2]);
+  $('verdict').style.setProperty('--st',bad.length?'var(--coral)':'var(--green)');$('vWord').textContent=bad.length?'إنذار':'ضمن الحدود';
+  $('vWhy').innerHTML=bad.length?`تجاوزت نقطة التشغيل: ${names.join('، ')}.\nأعدها إلى المنطقة الملوّنة.`:`${L(st.P.toFixed(1)+' MW')} و${L(f1(st.Q)+' MVAr')} داخل المنحنى.\nالقدرة الظاهرية ${L(st.S.toFixed(1)+' MVA')} من ${L('100 MVA')}.`;
+  $('mP').classList.toggle('flash',!LIM(st)[3][4]);$('mS').classList.toggle('flash',st.S>100);$('mQ').classList.toggle('flash',!LIM(st)[1][4]||!LIM(st)[2][4]);
+  mark(st);
+}
+function go(P,Q){P=Math.max(0,Math.min(100,P));Q=Math.max(-70,Math.min(110,Q));const a={...cur},t0=performance.now(),T=matchMedia('(prefers-reduced-motion:reduce)').matches?1:600;cancelAnimationFrame(raf);
+  const tick=now=>{const k=Math.min(1,(now-t0)/T),e=1-Math.pow(1-k,3);cur=pq(a.P+(P-a.P)*e,a.Q+(Q-a.Q)*e);draw(cur);if(k<1)raf=requestAnimationFrame(tick)};raf=requestAnimationFrame(tick)}
+function goE(P,E){P=Math.max(0,Math.min(100,P));E=Math.max(E,P/SB+0.01);const s=fromE(P,E);if(s)go(s.P,s.Q)}
+function mark(st){document.querySelectorAll('#pre button').forEach((b,i)=>b.setAttribute('aria-pressed',Math.abs(PRE[i][1]-st.P)<0.05&&Math.abs(PRE[i][2]-st.Q)<0.05?'true':'false'))}
+$('pre').innerHTML=PRE.map((p,i)=>`<button type="button" data-p="${i}">${WR(p[0])}</button>`).join('');
+// governor moves P at fixed E (Day 12); excitation moves E at fixed P
+$('sG').addEventListener('input',e=>goE(+e.target.value,cur.E));$('sE').addEventListener('input',e=>goE(cur.P,+e.target.value));
+$('gm').onclick=()=>goE(cur.P-5,cur.E);$('gp').onclick=()=>goE(cur.P+5,cur.E);$('em').onclick=()=>goE(cur.P,cur.E-0.02);$('ep').onclick=()=>goE(cur.P,cur.E+0.02);
+const pick=i=>{step=i;go(PRE[i][1],PRE[i][2])};
+document.querySelectorAll('#pre button').forEach((b,i)=>b.onclick=()=>pick(i));
+$('bNext').onclick=()=>pick((step+1)%PRE.length);$('bRst').onclick=()=>pick(0);
+// drag on curve
+const sv=$('cv');let drag=false;
+const mv=e=>{const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height,[p,q]=toPQ(x,y);cancelAnimationFrame(raf);const P=Math.max(0,Math.min(100,p*SB)),qmax=(Math.sqrt(Math.max(0,2.1*2.1-(P/SB)*(P/SB)))-1)*SB;cur=pq(P,Math.max(-70,Math.min(qmax,q*SB)));draw(cur)};
+sv.addEventListener('pointerdown',e=>{drag=true;sv.setPointerCapture(e.pointerId);mv(e)});sv.addEventListener('pointermove',e=>{if(drag)mv(e)});sv.addEventListener('pointerup',()=>drag=false);
+$('tb').innerHTML=PRE.map(([l,P,Q])=>{const s=pq(P,Q);return `<tr><td style="font-family:var(--f-body);direction:rtl;text-align:right">${WR(l)}</td><td>${P.toFixed(1)}</td><td>${f1(Q)}</td><td>${s.S.toFixed(1)}</td><td>${s.E.toFixed(3)}</td></tr>`}).join('');
+document.querySelectorAll('#opts .opt').forEach(b=>b.onclick=()=>{const o=b.dataset.o;document.querySelectorAll('#opts .opt').forEach(x=>x.className='opt'+(x.dataset.o==='B'?' ok':x===b?' no':''));
+  $('ans').innerHTML=o==='B'?'<b>صحيح (B).</b> <span class="en">√(100² − 70²) = 71.4 MVAr</span>. عند <span class="en">+75.3</span> تصل القدرة الظاهرية إلى <span class="en">102.8 MVA</span>.':'الإجابة <b>B</b>: <span class="en">+71.4 MVAr</span>. جرّب حالة «الحل» وراقب حد الجزء الثابت.'});
+draw(cur);
+window.__sim={pq,fromE,PRE,LIM,go};
+})();
+</script>
+</body>
+</html>
