@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>خاصية الانحدار Droop · محاكاة</title>
+<meta name="description" content="خط الانحدار ومرجع السرعة: أدخل أحمالاً جديدة وراقب منظّم السرعة يرفع القدرة وحده، ثم أعد التردد إلى 60 Hz. اليوم ١٥ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<link rel="canonical" href="https://akeshma.github.io/grid-stability/day-15/">
+<meta name="theme-color" content="#0A1628">
+<meta property="og:type" content="website"><meta property="og:site_name" content="استقرار الشبكة · ٣٠ يوماً"><meta property="og:locale" content="ar_SA">
+<meta property="og:title" content="لم يلمس أحدٌ المولّد… فمن رفع قدرته؟">
+<meta property="og:description" content="خاصية الانحدار Droop: جرّبها بنفسك. اليوم ١٥ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<meta property="og:url" content="https://akeshma.github.io/grid-stability/day-15/"><meta property="og:image" content="https://akeshma.github.io/grid-stability/day-15/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="خاصية الانحدار: جرّبها بنفسك"><meta name="twitter:description" content="منظّم السرعة يرفع القدرة دون أي أمر. اليوم ١٥ من ٣٠."><meta name="twitter:image" content="https://akeshma.github.io/grid-stability/day-15/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
+</head>
+<body>
+<style>
+/* Day 05–13 sim shell (sim.css) + Day15 body. Series accent (Frequency, Days 14–19) = green #3ddc97. */
+:root{--bg:#0A1628;--panel:#0F2038;--panel-2:#132a49;--line:#1F3A5f;--fg:#E8F0FA;--muted:#93A9C6;--white:#FFFFFF;
+--cyan:#22D3EE;--green:#34D399;--amber:#FBBF24;--coral:#FB7185;--ice:#C7D7EE;
+--f-display:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;--f-body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.65;
+background-image:linear-gradient(rgba(34,211,238,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.045) 1px,transparent 1px);background-size:54px 54px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:560px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px}
+.back{color:var(--cyan);text-decoration:none;font-size:14px;justify-self:start}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:var(--muted);direction:ltr;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eyebrow b{color:var(--cyan)}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance}
+h1{font-size:26px;font-weight:700}
+h2{font-size:16px;font-weight:600;color:var(--ice)}
+header{display:grid;gap:6px}header p{margin:0;color:var(--muted);font-size:14px}
+.ill{color:var(--amber);font-size:12px;border:1px solid rgba(251,191,36,.55);border-radius:6px;padding:1px 8px;justify-self:start}
+.en{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate}
+.status{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;display:grid;gap:8px;border-bottom:1px solid var(--line);overflow-anchor:none}
+.verdict{display:flex;align-items:center;gap:10px;height:62px;overflow:hidden;padding:9px 12px;border:1px solid var(--line);border-inline-start:4px solid var(--st,var(--green));border-radius:10px;background:var(--panel)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--st,var(--green));box-shadow:0 0 0 4px color-mix(in srgb,var(--st,var(--green)) 22%,transparent)}
+.verdict b{font-family:var(--f-display);font-size:17px;white-space:nowrap;color:var(--st,var(--green));min-width:96px;flex:none}
+.verdict span#vWhy{font-size:13px;color:var(--ice);min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.m{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c,var(--cyan));border-radius:10px;padding:6px 9px;min-width:0;height:66px}
+.m small{display:block;font-size:12px;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m .v{font-family:var(--f-mono);font-size:19px;font-weight:600;direction:ltr;text-align:right;color:var(--white);font-variant-numeric:tabular-nums;white-space:nowrap}
+.m .v i{font-style:normal;font-size:12px;color:var(--muted);margin-left:3px}
+.m .tg{font-size:10px;color:var(--amber);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;min-width:0}
+.card p{margin:0;font-size:13.5px;color:var(--muted)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:14px;padding:5px 6px;font-size:13.5px;flex:1 1 0;min-width:0;text-align:center;font-family:var(--f-mono);direction:ltr}
+.chip[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+.spd{display:flex;gap:6px;justify-content:flex-start;direction:ltr}
+.spd button{border:1px solid var(--line);background:var(--panel-2);color:var(--muted);border-radius:8px;padding:2px 10px;font-family:var(--f-mono);font-size:13px}
+.spd button[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
+svg{display:block;width:100%;height:auto;direction:ltr}
+svg text{font-family:var(--f-body)}
+svg .m2{font-family:var(--f-mono)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn2{border:1px solid var(--green);background:transparent;color:var(--green);border-radius:10px;padding:8px;font-size:14px}
+.btn2.solid{background:var(--green);color:var(--bg);font-weight:600}
+.btn2.hot{border-color:var(--coral);color:var(--coral);background:color-mix(in srgb,var(--coral) 14%,var(--panel-2));font-weight:600}
+.ctl{display:grid;gap:4px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.ctl label output{font-family:var(--f-mono);color:var(--white);direction:ltr}
+input[type=range]{direction:ltr;width:100%;accent-color:var(--amber);height:28px;margin:0}
+.rng{display:flex;justify-content:space-between;direction:ltr;font-family:var(--f-mono);font-size:11px;color:var(--muted);margin-top:-4px}
+.formula{font-family:var(--f-mono);direction:ltr;text-align:center;background:#0b1a30;border-radius:10px;padding:8px;color:var(--ice);font-size:12.5px;line-height:1.7}
+.formula b{color:var(--cyan);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--muted);font-weight:500;font-size:12.5px}
+td{font-family:var(--f-mono);direction:ltr;font-variant-numeric:tabular-nums}
+tr.on td{color:var(--cyan)}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:8px 4px;font-family:var(--f-mono);font-size:14px;direction:ltr}
+.opt.ok{border-color:var(--green);color:var(--green)}
+.opt.no{border-color:var(--amber);color:var(--amber)}
+.ans{font-size:14px;color:var(--ice);min-height:4.8em;margin:0}
+.ans b{color:var(--green)}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.lg i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-inline-end:5px}
+.note{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
+.note p{margin:0}
+@media (max-width:380px){.m .v{font-size:16px}}
+.hl{box-shadow:0 0 0 3px var(--amber),0 0 24px rgba(251,191,36,.6)!important;border-radius:10px}
+:root{--acc:#3ddc97}
+.eyebrow b{color:var(--acc)}.back{color:var(--acc)}
+.meters{grid-template-columns:repeat(3,1fr)}
+.sr{display:grid;direction:ltr;grid-template-columns:1fr 1fr;gap:8px}.sr button{height:40px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);font-family:var(--f-mono);font-size:15px}
+.knob{display:grid;gap:6px;background:#0b1a30;border:1px solid var(--line);border-inline-start:4px solid var(--c);border-radius:10px;padding:8px 10px}
+.knob .hd{display:grid;gap:0}.knob .hd b{font-family:var(--f-display);font-size:15px}.knob .hd small{font-family:var(--f-mono);font-size:11px;color:var(--c);direction:ltr}
+.knob input{accent-color:var(--c)}
+.pm{display:grid;direction:ltr;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center}.pm button{height:36px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);font-family:var(--f-mono);font-size:18px}
+.pre{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.pre button{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:7px 4px;font-size:13px}
+.pre button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.next{border:1px solid var(--acc);background:var(--acc);color:var(--bg);border-radius:10px;padding:9px;font-size:15px;font-weight:600;font-family:var(--f-body)}
+.reset{border:1px solid var(--muted);background:transparent;color:var(--muted);border-radius:10px;padding:8px;font-size:14px}
+.hs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.hs button{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:6px;font-family:var(--f-mono);font-size:13px;direction:ltr}.hs button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.opts{grid-template-columns:repeat(3,1fr)}#opts .opt{font-family:var(--f-body);direction:rtl}
+.m.flash{box-shadow:0 0 0 2px var(--c),0 0 18px var(--c)}
+h1,h2{text-wrap:balance}p,li{text-wrap:pretty}
+#vWhy{white-space:pre-line}
+p .en{white-space:nowrap}p .en,li .en,h1 .en,h2 .en,small .en,.knob b .en{font-family:var(--f-body)}
+</style>
+<div class="wrap" dir="rtl" lang="ar">
+  <a class="back" href="../">→ كل أيام السلسلة</a>
+  <header>
+    <div class="eyebrow"><b>DAY 15</b> · Power System Stability · Interactive</div>
+    <h1>لم يلمس أحدٌ المولّد…&rlm;<br>فمن رفع قدرته؟</h1>
+    <p>مولّد <span class="en">100 MW</span> يغذّي شبكة معزولة، ومنظّم السرعة يعمل على خط انحدار <span class="en">R</span>.</p>
+    <p>أدخل أحمالاً، غيّر <span class="en">R</span>، ثم ارفع مرجع السرعة وراقب الخط.</p>
+    <span class="ill">محاكي تدريب · نموذج توضيحي، وليس وحدة&nbsp;فعلية</span>
+  </header>
+  <div class="status" aria-live="polite">
+    <div class="verdict" id="verdict"><span class="dot"></span><b id="vWord">…</b><span id="vWhy">…</span></div>
+    <div class="meters">
+      <div class="m" id="mG" style="--c:var(--amber)"><small>التوليد</small><div class="v"><span id="oG">50.00</span><i>MW</i></div><div class="tg" id="dG">&nbsp;</div></div>
+      <div class="m" id="mL" style="--c:#4ea1ff"><small>الأحمال</small><div class="v"><span id="oL">50.00</span><i>MW</i></div><div class="tg" id="dL">&nbsp;</div></div>
+      <div class="m" id="mF" style="--c:var(--acc)"><small>التردد</small><div class="v"><span id="oF">60.00</span><i>Hz</i></div><div class="tg" id="dF">&nbsp;</div></div>
+    </div>
+  </div>
+  <section class="card" aria-labelledby="h1s">
+    <h2 id="h1s">١. خط الانحدار <span class="en">Droop Characteristic</span></h2>
+    <svg viewBox="0 0 520 320" id="dr" role="img" aria-label="خط الانحدار: التردد مقابل قدرة المولّد، مع نقطة التشغيل"></svg>
+    <svg viewBox="0 0 520 200" id="ch" role="img" aria-label="التردد مع الزمن خلال آخر 20 ثانية"></svg>
+    <p>منظّم السرعة يقيس التردد ويفتح صمّام البخار بقدر الانحراف،<br>فتنزلق نقطة التشغيل على الخط دون أي أمر من المشغّل.</p>
+  </section>
+  <section class="card" aria-labelledby="h2s">
+    <h2 id="h2s">٢. المقابض والحالات</h2>
+    <div class="knob" style="--c:#4ea1ff">
+      <div class="hd"><b>الأحمال · قواطع المغذّيات</b><small>ELECTRICAL LOAD · MW</small></div>
+      <div class="pm"><button type="button" id="lm" aria-label="فصل أحمال">−</button><input type="range" id="sL" min="40" max="70" step="1" value="50" aria-label="الأحمال بالميغاواط"><button type="button" id="lp" aria-label="إدخال أحمال">+</button></div>
+      <div class="rng"><span>40 MW</span><output id="oSL" class="en" style="color:#4ea1ff">50 MW</output><span>70 MW</span></div>
+    </div>
+    <div class="knob" style="--c:var(--amber)">
+      <div class="hd"><b>الانحدار · ميل الخط</b><small>DROOP · REGULATION R</small></div>
+      <div class="hs" id="rs"><button type="button" data-r="3">R = 3%</button><button type="button" data-r="4">R = 4%</button><button type="button" data-r="5" aria-pressed="true">R = 5%</button></div>
+    </div>
+    <div class="knob" style="--c:var(--acc)">
+      <div class="hd"><b>مرجع السرعة · أمر المشغّل</b><small>SPEED REFERENCE · RAISE / LOWER</small></div>
+      <div class="sr"><button type="button" id="srL">▼ Lower</button><button type="button" id="srR">▲ Raise</button></div>
+      <div class="rng"><span>−0.05 Hz</span><output id="oSR" class="en" style="color:var(--acc)">± 0.00 Hz</output><span>+0.05 Hz</span></div>
+    </div>
+    <div class="pre" id="pre"></div>
+    <div class="row2"><button class="next" type="button" id="bRun">⏸ إيقاف مؤقت</button><button class="reset" type="button" id="bRst">↺ إعادة الضبط</button></div>
+  </section>
+  <section class="card" aria-labelledby="h3s">
+    <h2 id="h3s">٣. الخلاصة</h2>
+    <table><thead><tr><th>R</th><th>ΔP MW</th><th>Δf Hz</th><th>التردد Hz</th></tr></thead><tbody id="tb"></tbody></table>
+    <div class="formula">Δf = −R × f<sub>0</sub> × ΔP / S<br>= −0.05 × 60 × 5 / 100 = −0.15 Hz<br><b>S = 100 MW · f<sub>0</sub> = 60 Hz · R = 5%</b></div>
+    <p>الانحدار يوقف هبوط التردد، لكنه يترك فرقاً ثابتاً.<br>رفع مرجع السرعة يرفع الخط كله بالميل نفسه، فيعود التردد إلى <span class="en">60.00 Hz</span>.</p>
+    <p>كلما صغُر <span class="en">R</span> زادت القدرة التي يضيفها المولّد لكل هبوط في التردد.</p>
+  </section>
+  <section class="card" aria-labelledby="h4s">
+    <h2 id="h4s">٤. اختبار</h2>
+    <p>مولّد <span class="en">100 MW</span> بانحدار <span class="en">R = 4%</span>، ونزل التردد <span class="en">0.15 Hz</span>.<br>كم تزيد قدرته؟</p>
+    <div class="opts" id="opts"><button class="opt" type="button" data-o="A"><span class="en">A · 3.75</span></button><button class="opt" type="button" data-o="B"><span class="en">B · 6.25</span></button><button class="opt" type="button" data-o="C"><span class="en">C · 4.17</span></button></div>
+    <p class="ans" id="ans">اختر إجابتك.</p>
+  </section>
+  <div class="note">
+    <p>النموذج من الدرس ٣ في الكورس (الانحدار والعرض 1) بأرقام الحلقة، وهو توضيحي: مولّد واحد <span class="en">100 MW</span> يغذّي شبكة معزولة، وثابت القصور <span class="en">H = 5 s</span>، وتأخّر منظّم السرعة والتوربينة <span class="en">0.5 s</span>، والأحمال لا تتأثر بالتردد. في شبكة معزولة بمولّد واحد يرفع المشغّل <b>مرجع السرعة</b> (Speed Reference) بأوامر Raise/Lower. بعد التزامن مع شبكة كبيرة يُسمّى المرجع نفسه مرجع الحمل (Load Reference)، لأن رفعه يرفع القدرة لا السرعة. التحكم الآلي في المرجع يأتي في يوم لاحق، وتقاسم الأحمال بين مولّدين في اليوم ١٦.</p>
+    <p>اليوم ١٥ من سلسلة «استقرار الشبكة في ٣٠ يوماً» · محور التردد (الأيام ١٤–١٩) · م. موسى العكش، مدرب متعاون · <a href="../" style="color:var(--acc)">كل الأيام</a></p>
+  </div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+// ---- model (Lesson 3 droop, ILLUSTRATIVE; same as the video): df/dt = KF·(Pm − Pe), KF = f0/(2H·S); dPm/dt = (Pref + KR·(SR − (f − 60)) − Pm)/TG, KR = S/(R·f0) ----
+const S=100,F0=60,H=5,TG=0.5,KF=F0/(2*H*S),FMIN=58.5,FMAX=61.5;
+let Pe=50,R=5,SR=0,f=60,Pm=50,run=true,hist=[],tsim=0,last=null;
+const KR=()=>S/(R/100*F0);
+const L=t=>'<span class="en">'+t+'</span>',sg=(x,d,u)=>Math.abs(x)<0.5*Math.pow(10,-d)?'± 0'+(d?'.'+'0'.repeat(d):'')+(u?' '+u:''):(x>0?'+':'−')+Math.abs(x).toFixed(d)+(u?' '+u:'');
+const fss=()=>60+SR-(Pe-50)/KR(); // steady-state frequency on the line through (50 MW, 60 Hz + SR)
+const B_=t=>'<bdi dir="ltr">'+t+'</bdi>';
+const PRE=[['التشغيل الطبيعي',50,5,0],['أحمال جديدة '+B_('5 MW')+' · '+B_('R = 5%'),55,5,0],['أحمال جديدة '+B_('5 MW')+' · '+B_('R = 3%'),55,3,0],['رفع مرجع السرعة '+B_('0.15 Hz'),55,5,0.15]];
+function step(dt){const n=Math.ceil(dt/0.002),h=dt/n;for(let i=0;i<n;i++){const df=KF*(Pm-Pe);f+=df*h;Pm+=(50+KR()*(SR-(f-60))-Pm)/TG*h}f=Math.max(FMIN,Math.min(FMAX,f))}
+function droop(){
+  const x0=58,x1=505,y0=280,y1=18,PA=40,PB=70,FA=59.4,FB=60.6,px=P=>x0+(x1-x0)*(P-PA)/(PB-PA),fy=v=>y0-(y0-y1)*(v-FA)/(FB-FA),fl=P=>60+SR-(P-50)/KR();
+  let s=`<rect width="520" height="320" rx="10" fill="#050b17"/>`;
+  for(const v of[59.4,59.7,60,60.3,60.6])s+=`<line x1="${x0}" y1="${fy(v)}" x2="${x1}" y2="${fy(v)}" stroke="${v==60?'#2f507c':'#152847'}"/><text x="${x0-6}" y="${fy(v)+4}" fill="${v==60?'#3ddc97':'#93A9C6'}" font-size="11" text-anchor="end" font-family="IBM Plex Mono">${v.toFixed(2)}</text>`;
+  for(const P of[40,50,60,70])s+=`<line x1="${px(P)}" y1="${y1}" x2="${px(P)}" y2="${y0}" stroke="#152847"/><text x="${px(P)}" y="${y0+18}" fill="#93A9C6" font-size="11" text-anchor="middle" font-family="IBM Plex Mono">${P}</text>`;
+  s+=`<text x="${x1}" y="312" fill="#93A9C6" font-size="11" text-anchor="end" font-family="IBM Plex Mono">P (MW)</text><text x="${x0}" y="12" fill="#93A9C6" font-size="11" font-family="IBM Plex Mono">f (Hz)</text>`;
+  s+=`<defs><clipPath id="cp"><rect x="${x0}" y="${y1}" width="${x1-x0}" height="${y0-y1}"/></clipPath></defs><g clip-path="url(#cp)">`;
+  if(Math.abs(SR)>0.001)s+=`<line x1="${px(PA)}" y1="${fy(60-(PA-50)/KR())}" x2="${px(PB)}" y2="${fy(60-(PB-50)/KR())}" stroke="#FBBF24" stroke-width="1.5" stroke-dasharray="6 6" opacity=".5"/>`;
+  s+=`<line x1="${px(PA)}" y1="${fy(fl(PA))}" x2="${px(PB)}" y2="${fy(fl(PB))}" stroke="#FBBF24" stroke-width="3.5"/>`;
+  s+=`<line x1="${px(Pe)}" y1="${y1}" x2="${px(Pe)}" y2="${y0}" stroke="#4ea1ff" stroke-width="1.5" stroke-dasharray="4 5"/><text x="${px(Pe)+5}" y="${y1+16}" fill="#4ea1ff" font-size="12" font-family="IBM Plex Sans Arabic" font-weight="700">الأحمال</text>`;
+  s+=`</g><circle cx="${px(Pm)}" cy="${fy(f)}" r="7" fill="#3ddc97" stroke="#fff" stroke-width="2"/>`;
+  s+=`<text x="${x1-6}" y="${y1+16}" fill="#FBBF24" font-size="13" text-anchor="end" font-family="IBM Plex Mono">R = ${R}%</text>`;
+  $('dr').innerHTML=s;
+}
+function chart(){
+  const x0=52,x1=505,y0=172,y1=14,FA=59.6,FB=60.4,fy=v=>y0-(y0-y1)*(Math.max(FA,Math.min(FB,v))-FA)/(FB-FA),tx=t=>x1-(x1-x0)*(tsim-t)/20;
+  let s=`<rect width="520" height="200" rx="10" fill="#050b17"/>`;
+  for(const v of[59.6,59.8,60,60.2,60.4])s+=`<line x1="${x0}" y1="${fy(v)}" x2="${x1}" y2="${fy(v)}" stroke="${v==60?'#2f507c':'#152847'}"/><text x="${x0-6}" y="${fy(v)+4}" fill="#93A9C6" font-size="11" text-anchor="end" font-family="IBM Plex Mono">${v.toFixed(2)}</text>`;
+  s+=`<text x="${x1}" y="192" fill="#93A9C6" font-size="11" text-anchor="end" font-family="IBM Plex Mono">t (20 s)</text>`;
+  const pts=hist.filter(h=>h[0]>=tsim-20).map(h=>tx(h[0]).toFixed(1)+' '+fy(h[1]).toFixed(1));
+  if(pts.length>1)s+=`<path d="M${pts.join('L')}" fill="none" stroke="#3ddc97" stroke-width="2.5"/>`;
+  $('ch').innerHTML=s;
+}
+function ui(){
+  $('oG').textContent=Pm.toFixed(2);$('oL').textContent=Pe.toFixed(2);$('oF').textContent=f.toFixed(2);
+  $('dG').innerHTML=L(sg(Pm-50,2,'MW'));$('dL').innerHTML=L(sg(Pe-50,2,'MW'));$('dF').innerHTML=L(sg(f-60,2,'Hz'));
+  $('oSL').textContent=Pe.toFixed(0)+' MW';$('sL').value=Pe;$('oSR').textContent=sg(SR,2,'Hz');
+  const v=$('verdict'),moving=Math.abs(f-fss())>0.003||Math.abs(Pm-Pe)>0.03;let st,w,why;
+  if(moving){st='#FBBF24';w='منظّم السرعة يعمل';why=`نقطة التشغيل تنزلق على الخط\nنحو ${L(fss().toFixed(2)+' Hz')}.`}
+  else if(Math.abs(f-60)<0.005){st='#3ddc97';w='استقرار عند 60 Hz';why=`التوليد = الأحمال = ${L(Pe.toFixed(2)+' MW')}،\nوالتردد ${L('60.00 Hz')}.`}
+  else{st='#FB923C';w='استقرار مع فرق';why=`الانحدار أوقف الهبوط عند ${L(f.toFixed(2)+' Hz')}.\nارفع مرجع السرعة ${L(sg(60-f,2,'Hz'))} ليعود إلى ${L('60.00 Hz')}.`}
+  v.style.setProperty('--st',st);$('vWord').textContent=w;$('vWhy').innerHTML=why;
+  $('mG').classList.toggle('flash',moving&&run);
+  document.querySelectorAll('#rs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===R?'true':'false'));
+  document.querySelectorAll('#pre button').forEach((b,i)=>b.setAttribute('aria-pressed',PRE[i][1]===Pe&&PRE[i][2]===R&&Math.abs(PRE[i][3]-SR)<1e-6?'true':'false'));
+  $('bRun').textContent=run?'⏸ إيقاف مؤقت':'▶ تشغيل';
+  droop();chart();
+}
+function tick(now){
+  if(last==null)last=now;let dt=Math.min(0.1,(now-last)/1000);last=now;
+  if(run){tsim+=dt;step(dt);hist.push([tsim,f]);if(hist.length>3000)hist.splice(0,1000)}
+  ui();requestAnimationFrame(tick);
+}
+$('pre').innerHTML=PRE.map((p,i)=>`<button type="button" data-p="${i}">${p[0]}</button>`).join('');
+const settle=()=>{f=fss();Pm=Pe};
+const pick=i=>{const[,pe,r,sr]=PRE[i];if(i===3){R=5;Pe=55;SR=0;settle();SR=sr}else{R=r;Pe=50;SR=0;settle();Pe=pe}hist=[];tsim=0;run=true};
+document.querySelectorAll('#pre button').forEach((b,i)=>b.onclick=()=>pick(i));
+const setL=v=>Pe=Math.max(40,Math.min(70,v));
+$('sL').addEventListener('input',e=>setL(+e.target.value));$('lm').onclick=()=>setL(Pe-5);$('lp').onclick=()=>setL(Pe+5);
+document.querySelectorAll('#rs button').forEach(b=>b.onclick=()=>{R=+b.dataset.r});
+$('srR').onclick=()=>{SR=Math.round((SR+0.05)*100)/100};$('srL').onclick=()=>{SR=Math.round((SR-0.05)*100)/100};
+$('bRun').onclick=()=>{run=!run};$('bRst').onclick=()=>pick(0);
+$('tb').innerHTML=[3,4,5].map(r=>{const df=-r/100*F0*5/S;return `<tr><td>${r}%</td><td>+5.00</td><td>${sg(df,2)}</td><td>${(60+df).toFixed(2)}</td></tr>`}).join('');
+document.querySelectorAll('#opts .opt').forEach(b=>b.onclick=()=>{const o=b.dataset.o;document.querySelectorAll('#opts .opt').forEach(x=>x.className='opt'+(x.dataset.o==='B'?' ok':x===b?' no':''));
+  $('ans').innerHTML=o==='B'?'<b>صحيح (B).</b> <span class="en">(0.15 ÷ 60) ÷ 0.04 × 100 = 6.25 MW</span>: انحدار أصغر يعطي قدرة أكبر للهبوط نفسه.':'الإجابة <b>B</b>: <span class="en">6.25 MW</span>. القانون <span class="en">ΔP = (Δf ÷ 60) ÷ R × S</span>.'});
+hist=[[0,60]];requestAnimationFrame(tick);
+window.__sim={PRE,state:()=>({Pe,Pm,R,SR,f,fss:fss()}),pick,step:t=>step(t)};
+})();
+</script>
+</body>
+</html>
