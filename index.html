@@ -34,7 +34,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);fon
 .wrap{max-width:760px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px));display:grid;gap:22px}
 .eyebrow{font-family:var(--f-mono);font-size:min(12px,2.7vw);letter-spacing:.06em;color:var(--muted);direction:ltr;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .eyebrow b{color:var(--cyan)}
-h1{font-family:var(--f-display);font-size:clamp(28px,6vw,40px);line-height:1.25;margin:0}
+h1{font-family:var(--f-display);font-size:min(40px,7.4vw);line-height:1.25;margin:0;white-space:nowrap}
 p{margin:0}.lede{color:var(--ice)}
 .pres{display:flex;align-items:center;gap:12px}
 .pres img{width:56px;height:56px;border-radius:50%;border:3px solid var(--cyan);object-fit:cover}
@@ -42,13 +42,15 @@ p{margin:0}.lede{color:var(--ice)}
 .ill{color:var(--amber);font-size:13px;border:1px solid rgba(251,191,36,.5);border-radius:6px;padding:2px 9px;justify-self:start}
 .series{display:grid;gap:8px}
 .series h2{font-family:var(--f-display);font-size:18px;margin:12px 0 2px;color:var(--c);border-top:2px solid var(--c);padding-top:10px}
-.day{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--fg);text-decoration:none}
-.day .n{font-family:var(--f-mono);font-weight:600;color:var(--c);direction:ltr;flex:none;width:58px}
-.day .t{min-width:0;flex:1}.day .t small{display:block;font-family:var(--f-mono);color:var(--muted);direction:ltr;text-align:right;font-size:12px}
-.day .go{flex:none;font-size:13px;color:var(--cyan)}
+.day{display:grid;grid-template-columns:1fr auto;align-items:center;row-gap:2px;padding:10px 14px 11px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--fg);text-decoration:none}
+.day .n{font-family:var(--f-mono);font-weight:600;font-size:13px;color:var(--c);direction:ltr;text-align:right}
+.day .go{font-size:13px;color:var(--cyan)}
+.day .t,.day .e{grid-column:1/-1;white-space:nowrap;overflow:hidden}
+.day .t{font-size:16px;font-weight:500}
+.day .e{font-family:var(--f-mono);color:var(--muted);direction:ltr;text-align:right;font-size:12px}
 .day.soon{opacity:.55}.day.soon .go{color:var(--muted)}
 a.day:hover,a.day:focus-visible{border-color:var(--cyan);outline:none}
-a.lib{display:block;padding:12px 14px;border-radius:12px;border:1px solid var(--cyan);color:var(--cyan);text-decoration:none;font-family:var(--f-display);font-weight:600}
+a.lib{display:flex;align-items:center;justify-content:space-between;gap:10px;white-space:nowrap;font-size:min(16px,4.3vw);padding:12px 14px;border-radius:12px;border:1px solid var(--cyan);color:var(--cyan);text-decoration:none;font-family:var(--f-display);font-weight:600}
 a.lib:hover,a.lib:focus-visible{background:rgba(34,211,238,.08);outline:none}
 footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
 </style>
@@ -58,7 +60,7 @@ footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);paddin
   <p class="lede">كل يوم فكرة هندسية واحدة عن استقرار الشبكة الكهربائية، مع محاكاة تفاعلية تجرّبها على جوالك. بالعربية مع المصطلحات الإنجليزية، ورياضيات بالحد الأدنى.</p>
   <div class="pres"><img src="assets/presenter.jpg" alt="م. موسى العكش"><div><b>م. موسى العكش</b><span>مدرب متعاون</span></div></div>
   <span class="ill">قيم توضيحية لأغراض تعليمية، وليست بيانات تشغيل فعلية</span>
-  <a class="lib" href="lessons/">مكتبة الدروس: ملخص كل يوم بصيغة PDF ←</a>
+  <a class="lib" href="lessons/"><span>مكتبة الدروس: ملخص كل يوم <bdi>PDF</bdi></span><span aria-hidden="true">←</span></a>
   <div id="list"></div>
   <footer>تُضاف محاكاة جديدة كل يوم. احفظ هذه الصفحة للعودة إلى كل الأيام.</footer>
 </div>
@@ -71,12 +73,16 @@ for(const [sid,[c,name]] of Object.entries(SER)){
   h+=`<section class="series" style="--c:${c}"><h2>${name}</h2>`;
   for(const d of DAYS.filter(x=>x.s===sid)){
     const nn=String(d.n).padStart(2,'0');const live=LIVE.includes(d.n);
-    const inner=`<span class="n">DAY ${nn}</span><span class="t">${isoT(d.t)}<small>${esc(d.en)}</small></span><span class="go">${live?'افتح ←':'قريباً'}</span>`;
+    const inner=`<span class="n">DAY ${nn}</span><span class="go">${live?'افتح ←':'قريباً'}</span><span class="t">${isoT(d.t)}</span><span class="e">${esc(d.en)}</span>`;
     h+=live?`<a class="day" href="day-${nn}/">${inner}</a>`:`<div class="day soon" aria-disabled="true">${inner}</div>`;
   }
   h+='</section>';
 }
 document.getElementById('list').innerHTML=h;
+// Keep each title on one line: shrink its font (down to 75%) until it fits the card width.
+function fit(){for(const el of document.querySelectorAll('.day .t,.day .e')){el.style.fontSize='';const base=parseFloat(getComputedStyle(el).fontSize);let f=base;
+  while(el.scrollWidth>el.clientWidth+1&&f>base*.75){f-=.5;el.style.fontSize=f+'px';}}}
+fit();addEventListener('resize',fit);document.fonts&&document.fonts.ready.then(fit);
 </script>
 </body>
 </html>
