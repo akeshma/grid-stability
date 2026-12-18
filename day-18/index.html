@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الحلقة الأولية والثانوية ALFC · محاكاة</title>
+<meta name="description" content="افقد 100 MW وراقب التردد يتوقف عند 59.86 Hz، ثم شغّل الحلقة الثانوية AGC لتعيده إلى 60.00 Hz. اليوم ١٨ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<link rel="canonical" href="https://akeshma.github.io/grid-stability/day-18/">
+<meta name="theme-color" content="#0A1628">
+<meta property="og:type" content="website"><meta property="og:site_name" content="استقرار الشبكة · ٣٠ يوماً"><meta property="og:locale" content="ar_SA">
+<meta property="og:title" content="المنظّم أوقف الهبوط… فمن يعيد التردد إلى 60 Hz؟">
+<meta property="og:description" content="الحلقة الأولية والثانوية: شغّل AGC بنفسك. اليوم ١٨ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<meta property="og:url" content="https://akeshma.github.io/grid-stability/day-18/"><meta property="og:image" content="https://akeshma.github.io/grid-stability/day-18/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="الحلقة الثانوية: شغّلها بنفسك"><meta name="twitter:description" content="من 59.86 إلى 60.00 Hz. اليوم ١٨ من ٣٠."><meta name="twitter:image" content="https://akeshma.github.io/grid-stability/day-18/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
+</head>
+<body>
+<style>
+/* Day 05–13 sim shell (sim.css) + Day18 body. Series accent (Frequency, Days 14–19) = green #3ddc97. */
+:root{--bg:#0A1628;--panel:#0F2038;--panel-2:#132a49;--line:#1F3A5f;--fg:#E8F0FA;--muted:#93A9C6;--white:#FFFFFF;
+--cyan:#22D3EE;--green:#34D399;--amber:#FBBF24;--coral:#FB7185;--ice:#C7D7EE;
+--f-display:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;--f-body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.65;
+background-image:linear-gradient(rgba(34,211,238,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.045) 1px,transparent 1px);background-size:54px 54px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:560px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px}
+.back{color:var(--cyan);text-decoration:none;font-size:14px;justify-self:start}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:var(--muted);direction:ltr;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eyebrow b{color:var(--cyan)}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance}
+h1{font-size:26px;font-weight:700}
+h2{font-size:16px;font-weight:600;color:var(--ice)}
+header{display:grid;gap:6px}header p{margin:0;color:var(--muted);font-size:14px}
+.ill{color:var(--amber);font-size:12px;border:1px solid rgba(251,191,36,.55);border-radius:6px;padding:1px 8px;justify-self:start}
+.en{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate}
+.status{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;display:grid;gap:8px;border-bottom:1px solid var(--line);overflow-anchor:none}
+.verdict{display:flex;align-items:center;gap:10px;height:62px;overflow:hidden;padding:9px 12px;border:1px solid var(--line);border-inline-start:4px solid var(--st,var(--green));border-radius:10px;background:var(--panel)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--st,var(--green));box-shadow:0 0 0 4px color-mix(in srgb,var(--st,var(--green)) 22%,transparent)}
+.verdict b{font-family:var(--f-display);font-size:17px;white-space:nowrap;color:var(--st,var(--green));min-width:96px;flex:none}
+.verdict span#vWhy{font-size:13px;color:var(--ice);min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.m{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c,var(--cyan));border-radius:10px;padding:6px 9px;min-width:0;height:66px}
+.m small{display:block;font-size:12px;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m .v{font-family:var(--f-mono);font-size:19px;font-weight:600;direction:ltr;text-align:right;color:var(--white);font-variant-numeric:tabular-nums;white-space:nowrap}
+.m .v i{font-style:normal;font-size:12px;color:var(--muted);margin-left:3px}
+.m .tg{font-size:10px;color:var(--amber);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;min-width:0}
+.card p{margin:0;font-size:13.5px;color:var(--muted)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:14px;padding:5px 6px;font-size:13.5px;flex:1 1 0;min-width:0;text-align:center;font-family:var(--f-mono);direction:ltr}
+.chip[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+.spd{display:flex;gap:6px;justify-content:flex-start;direction:ltr}
+.spd button{border:1px solid var(--line);background:var(--panel-2);color:var(--muted);border-radius:8px;padding:2px 10px;font-family:var(--f-mono);font-size:13px}
+.spd button[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
+svg{display:block;width:100%;height:auto;direction:ltr}
+svg text{font-family:var(--f-body)}
+svg .m2{font-family:var(--f-mono)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn2{border:1px solid var(--green);background:transparent;color:var(--green);border-radius:10px;padding:8px;font-size:14px}
+.btn2.solid{background:var(--green);color:var(--bg);font-weight:600}
+.btn2.hot{border-color:var(--coral);color:var(--coral);background:color-mix(in srgb,var(--coral) 14%,var(--panel-2));font-weight:600}
+.ctl{display:grid;gap:4px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.ctl label output{font-family:var(--f-mono);color:var(--white);direction:ltr}
+input[type=range]{direction:ltr;width:100%;accent-color:var(--amber);height:28px;margin:0}
+.rng{display:flex;justify-content:space-between;direction:ltr;font-family:var(--f-mono);font-size:11px;color:var(--muted);margin-top:-4px}
+.formula{font-family:var(--f-mono);direction:ltr;text-align:center;background:#0b1a30;border-radius:10px;padding:8px;color:var(--ice);font-size:12.5px;line-height:1.7}
+.formula b{color:var(--cyan);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--muted);font-weight:500;font-size:12.5px}
+td{font-family:var(--f-mono);direction:ltr;font-variant-numeric:tabular-nums}
+tr.on td{color:var(--cyan)}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:8px 4px;font-family:var(--f-mono);font-size:14px;direction:ltr}
+.opt.ok{border-color:var(--green);color:var(--green)}
+.opt.no{border-color:var(--amber);color:var(--amber)}
+.ans{font-size:14px;color:var(--ice);min-height:4.8em;margin:0}
+.ans b{color:var(--green)}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.lg i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-inline-end:5px}
+.note{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
+.note p{margin:0}
+@media (max-width:380px){.m .v{font-size:16px}}
+.hl{box-shadow:0 0 0 3px var(--amber),0 0 24px rgba(251,191,36,.6)!important;border-radius:10px}
+:root{--acc:#3ddc97}
+.eyebrow b{color:var(--acc)}.back{color:var(--acc)}
+.meters{grid-template-columns:repeat(3,1fr)}
+.trip{border:1px solid #ef4444;background:#ef4444;color:#fff;border-radius:10px;padding:10px;font-size:16px;font-weight:700;font-family:var(--f-body)}
+.ek{height:14px;border-radius:7px;background:#152847;overflow:hidden}.ek i{display:block;height:100%;background:var(--c)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-family:var(--f-mono);direction:ltr;justify-content:flex-end}.leg b{font-weight:600}
+.sr{display:grid;direction:ltr;grid-template-columns:1fr 1fr;gap:8px}.sr button{height:40px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);font-family:var(--f-mono);font-size:15px}
+.knob{display:grid;gap:6px;background:#0b1a30;border:1px solid var(--line);border-inline-start:4px solid var(--c);border-radius:10px;padding:8px 10px}
+.knob .hd{display:grid;gap:0}.knob .hd b{font-family:var(--f-display);font-size:15px}.knob .hd small{font-family:var(--f-mono);font-size:11px;color:var(--c);direction:ltr}
+.knob input{accent-color:var(--c)}
+.pm{display:grid;direction:ltr;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center}.pm button{height:36px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);font-family:var(--f-mono);font-size:18px}
+.pre{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.pre button{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:7px 4px;font-size:13px}
+.pre button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.next{border:1px solid var(--acc);background:var(--acc);color:var(--bg);border-radius:10px;padding:9px;font-size:15px;font-weight:600;font-family:var(--f-body)}
+.reset{border:1px solid var(--muted);background:transparent;color:var(--muted);border-radius:10px;padding:8px;font-size:14px}
+.hs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.hs button{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:6px;font-family:var(--f-mono);font-size:13px;direction:ltr}.hs button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.opts{grid-template-columns:repeat(3,1fr)}#opts .opt{font-family:var(--f-body);direction:rtl}
+.m.flash{box-shadow:0 0 0 2px var(--c),0 0 18px var(--c)}
+h1,h2{text-wrap:balance}p,li{text-wrap:pretty}
+#vWhy{white-space:pre-line}
+p .en{white-space:nowrap}p .en,li .en,h1 .en,h2 .en,small .en,.knob b .en{font-family:var(--f-body)}
+</style>
+<div class="wrap" dir="rtl" lang="ar">
+  <a class="back" href="../">→ كل أيام السلسلة</a>
+  <header>
+    <div class="eyebrow"><b>DAY 18</b> · Power System Stability · Interactive</div>
+    <h1>المنظّم أوقف الهبوط…<br>فمن يعيد التردد إلى <span class="en">60 Hz</span>؟</h1>
+    <p>شبكة <span class="en">2000 MW</span> تفقد <span class="en">100 MW</span> فجأة.</p>
+    <p>اضغط «فقد <span class="en">100 MW</span>» وراقب أين يستقر التردد،<br>ثم شغّل الحلقة الثانوية <span class="en">AGC</span> في أي لحظة.</p>
+    <span class="ill">محاكي تدريب · نموذج توضيحي، وليس شبكة&nbsp;فعلية</span>
+  </header>
+  <div class="status" aria-live="polite">
+    <div class="verdict" id="verdict"><span class="dot"></span><b id="vWord">…</b><span id="vWhy">…</span></div>
+    <div class="meters">
+      <div class="m" id="mF" style="--c:var(--acc)"><small>التردد</small><div class="v"><span id="oF">60.00</span><i>Hz</i></div><div class="tg" id="dF">&nbsp;</div></div>
+      <div class="m" id="mN" style="--c:#FB923C"><small>القاع <span class="en">Nadir</span></small><div class="v"><span id="oN">—</span><i>Hz</i></div><div class="tg" id="dN">&nbsp;</div></div>
+      <div class="m" id="mR" style="--c:#FBBF24"><small>مرجع السرعة</small><div class="v"><span id="oR">0</span><i>MW</i></div><div class="tg" id="dR">&nbsp;</div></div>
+    </div>
+  </div>
+  <section class="card" aria-labelledby="h1s">
+    <h2 id="h1s">١. التردد بعد الفقد <span class="en">ALFC</span></h2>
+    <svg viewBox="0 0 520 300" id="ch" role="img" aria-label="التردد مع الزمن خلال 4 دقائق بعد فقد التوليد، مع المحاولة السابقة للمقارنة"></svg>
+    <div class="leg"><span><b style="color:#3ddc97">┊</b> AGC ON</span><span><b style="color:#5B7396">━</b> previous</span><span><b style="color:#FB923C">━</b> now</span></div>
+    <p>الحلقة الأولية توقف الهبوط خلال ثوانٍ،<br>لكنها تترك انحرافًا دائمًا. الثانوية تزيله خلال دقائق.</p>
+  </section>
+  <section class="card" aria-labelledby="h2s">
+    <h2 id="h2s">٢. المقابض والحالات</h2>
+    <div class="knob" style="--c:#3ddc97">
+      <div class="hd"><b>الحلقة الثانوية <span class="en">AGC</span> · مركز التحكم</b><small>SECONDARY CONTROL</small></div>
+      <button class="trip" type="button" id="bAgc" style="background:#152847;border-color:#3ddc97;color:#3ddc97">🔒 الحلقة الثانوية: OFF</button>
+    </div>
+    <div class="knob" style="--c:#ef4444">
+      <div class="hd"><b>الشبكة وحجم الفقد</b><small>S · ΔP · MW</small></div>
+      <div class="hs" id="sS"></div><div class="hs" id="sP"></div>
+    </div>
+    <div class="knob" style="--c:var(--acc)">
+      <div class="hd"><b>سرعة العرض</b><small>PLAYBACK · sim s per s</small></div>
+      <div class="hs" id="sV"></div>
+    </div>
+    <button class="trip" type="button" id="bTrip">⚡ فقد 100 MW</button>
+    <div class="pre" id="pre"></div>
+    <div class="row2"><button class="next" type="button" id="bRun">⏸ إيقاف مؤقت</button><button class="reset" type="button" id="bRst">↺ إعادة الضبط</button></div>
+  </section>
+  <section class="card" aria-labelledby="h3s">
+    <h2 id="h3s">٣. الخلاصة</h2>
+    <table><thead><tr><th>الحالة</th><th>القاع Hz</th><th>بعد 30 s</th><th>بعد 4 min</th></tr></thead><tbody id="tb"></tbody></table>
+    <div class="formula">Δf<sub>ss</sub> = −ΔP / (1/R + D)  (الأولية وحدها)<br>ΔRef = −K<sub>i</sub> ∫ Δf dt  (الثانوية)<br><b><bdi dir="ltr">−0.05 / 21 pu = −0.14 Hz → 59.86 Hz</bdi></b></div>
+    <p>الأولى أوقفت الهبوط، والثانية أعادت الستين.<br>والحلقة الثانوية لا تغيّر القاع، لأنها أبطأ من الثواني الأولى.</p>
+  </section>
+  <section class="card" aria-labelledby="h4s">
+    <h2 id="h4s">٤. اختبار</h2>
+    <p>شبكة <span class="en">3000 MW</span> فقدت <span class="en">63 MW</span>،<br>و<span class="en">R = 5%</span> و<span class="en">D = 1</span>. أين يستقر التردد بالحلقة الأولية وحدها؟</p>
+    <div class="opts" id="opts"><button class="opt" type="button" data-o="A"><span class="en">A · 60.00</span></button><button class="opt" type="button" data-o="B"><span class="en">B · 59.94</span></button><button class="opt" type="button" data-o="C"><span class="en">C · 59.79</span></button></div>
+    <p class="ans" id="ans">اختر إجابتك، ثم جرّب حالة «سؤال الاختبار».</p>
+  </section>
+  <div class="note">
+    <p>النموذج هو نفسه في الفيديو، وهو توضيحي: معادلة التأرجح للشبكة كلها كوحدة واحدة بقصور <span class="en">H = 5 s</span>، وانحدار منظّمات السرعة <span class="en">R = 5%</span>، وحساسية الأحمال للتردد <span class="en">D = 1</span>، وتأخّر المنظّم والتوربينة <span class="en">4 s</span>، وحلقة ثانوية تكاملية <span class="en">K<sub>i</sub> = 0.40</span>. زمن العودة الفعلي في الشبكات يختلف حسب ضبط <span class="en">AGC</span>، وعادة بين دقائق وربع ساعة. ولا يشمل النموذج خطوط الربط بين المناطق.</p>
+    <p>اليوم ١٨ من سلسلة «استقرار الشبكة في ٣٠ يوماً» · محور التردد (الأيام ١٤–١٩) · م. موسى العكش، مدرب متعاون · <a href="../" style="color:var(--acc)">كل الأيام</a></p>
+  </div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+// ---- model (same as the video, ILLUSTRATIVE), pu on S: dΔf/dt=(Pm−ΔP−D·Δf)/(2H); dRef/dt=−Ki·Δf (AGC on); dPm/dt=(Ref−Δf/R−Pm)/TG ----
+const F0=60,H=5,R=0.05,D=1,TG=4,KI=0.40,TW=240,SS=[2000,3000],PS=[63,100,150],VS=[10,20,40];
+let S=2000,dP=100,V=20,agc=false,ton=null,d=0,pm=0,rf=0,t=0,tripped=false,run=true,nad=60,tn=0,cur=[],prev=null,last=null;
+const pu=()=>dP/S,fss=()=>F0*(1-pu()/(D+1/R)),f=()=>F0*(1+d);
+const L=x=>'<bdi dir="ltr" class="en" style="white-space:nowrap">'+x+'</bdi>',sg=(x,dd,u)=>Math.abs(x)<0.5*Math.pow(10,-dd)?'± 0.'+'0'.repeat(dd)+(u?' '+u:''):(x>0?'+':'−')+Math.abs(x).toFixed(dd)+(u?' '+u:'');
+// [label, S, dP, AGC switch-on time (null = off, 0 = from start)]
+const PRE=[['الأولية فقط',2000,100,null],['الأولية + الثانوية',2000,100,0],['تشغيل AGC عند 30 s',2000,100,30],['سؤال الاختبار',3000,63,null]];
+function step(dt){const n=Math.max(1,Math.ceil(dt/0.01)),h=dt/n;for(let i=0;i<n;i++){if(!tripped||t>=TW)return;
+  if(agc&&ton==null)ton=t;const ki=agc?KI:0;d+=(pm-pu()-D*d)/(2*H)*h;rf+=-ki*d*h;pm+=(rf-d/R-pm)/TG*h;t+=h;
+  if(f()<nad){nad=f();tn=t}if(cur.length===0||t-cur[cur.length-1][0]>=0.25)cur.push([t,f()])}}
+const runCase=(s,p,on,T)=>{let dd=0,m=0,r=0,mn=1,tm=0;const u=p/s,out={};for(let i=1;i<=T*100;i++){const tt=i/100,k=on!=null&&tt>=on?KI:0;dd+=(m-u-D*dd)/(2*H)*0.01;r+=-k*dd*0.01;m+=(r-dd/R-m)/TG*0.01;if(dd<mn){mn=dd;tm=tt}if(i===3000)out.f30=F0*(1+dd)}out.nad=F0*(1+mn);out.tn=tm;out.fend=F0*(1+dd);return out};
+function chart(){
+  const x0=58,x1=505,y0=262,y1=16,FA=59.4,FB=60.1,px=tt=>x0+(x1-x0)*tt/TW,fy=v=>y0-(y0-y1)*(Math.max(FA,Math.min(FB,v))-FA)/(FB-FA);
+  let s=`<rect width="520" height="300" rx="10" fill="#050b17"/>`;
+  for(const v of[59.4,59.6,59.8,60.1])s+=`<line x1="${x0}" y1="${fy(v)}" x2="${x1}" y2="${fy(v)}" stroke="#152847"/><text x="${x0-6}" y="${fy(v)+4}" fill="#93A9C6" font-size="11" text-anchor="end" font-family="IBM Plex Mono">${v.toFixed(2)}</text>`;
+  s+=`<line x1="${x0}" y1="${fy(60)}" x2="${x1}" y2="${fy(60)}" stroke="#3ddc97" stroke-dasharray="6 6"/><text x="${x0-6}" y="${fy(60)+4}" fill="#3ddc97" font-size="11" text-anchor="end" font-family="IBM Plex Mono">60.00</text>`;
+  for(let k=0;k<=4;k++)s+=`<text x="${px(k*60)}" y="${y0+18}" fill="#93A9C6" font-size="11" text-anchor="middle" font-family="IBM Plex Mono">${k}</text>`;
+  s+=`<text x="${x1}" y="296" fill="#93A9C6" font-size="11" text-anchor="end" font-family="IBM Plex Mono">t (min) after loss</text>`;
+  s+=`<line x1="${x0}" y1="${fy(fss())}" x2="${x1}" y2="${fy(fss())}" stroke="#FBBF24" stroke-width="1" stroke-dasharray="3 6"/><text x="${x1-4}" y="${fy(fss())+14}" fill="#FBBF24" font-size="11" text-anchor="end" font-family="IBM Plex Mono">${fss().toFixed(2)}</text>`;
+  const path=a=>'M'+px(0)+' '+fy(60)+a.map(p=>'L'+px(p[0]).toFixed(1)+' '+fy(p[1]).toFixed(1)).join('');
+  if(prev)s+=`<path d="${path(prev.pts)}" fill="none" stroke="#5B7396" stroke-width="2.5"/>`;
+  if(ton!=null)s+=`<line x1="${px(ton)}" y1="${y1}" x2="${px(ton)}" y2="${y0}" stroke="#3ddc97" stroke-width="1.5" stroke-dasharray="4 5"/>`;
+  if(cur.length)s+=`<path d="${path(cur)}" fill="none" stroke="${f()>=59.995&&agc?'#3ddc97':'#FB923C'}" stroke-width="3.5"/>`;
+  $('ch').innerHTML=s;
+}
+const btns=(id,arr,c,fm)=>{$(id).innerHTML=arr.map(v=>`<button type="button" data-v="${v}" aria-pressed="${v===c}">${fm(v)}</button>`).join('')};
+function ui(){
+  const fv=f();
+  $('oF').textContent=fv.toFixed(2);$('dF').innerHTML=L('Δf '+sg(fv-60,2,'Hz'));
+  $('oN').textContent=tripped&&t>tn+0.5?nad.toFixed(2):'—';$('dN').innerHTML=tripped&&t>tn+0.5?L('t = '+tn.toFixed(1)+' s'):'&nbsp;';
+  $('oR').textContent=(rf*S>0.5?'+':'')+Math.round(rf*S);$('dR').innerHTML=agc?L('AGC ON'):L('AGC OFF');
+  const v=$('verdict');let st,w,why;
+  if(!tripped){st='#3ddc97';w='التشغيل الطبيعي';why=`التردد ${L('60.00 Hz')}. اضغط «فقد ${L(dP+' MW')}».`}
+  else if(t<tn+0.5){st='#ef4444';w='يهبط التردد';why=`منظّمات السرعة تفتح صمامات البخار…`}
+  else if(!agc&&Math.abs(fv-fss())<0.01&&t>20){st='#FBBF24';w='انحراف دائم';why=`الحلقة الأولية وحدها: ${L(fss().toFixed(2)+' Hz')}.\nشغّل الحلقة الثانوية لتعيده إلى ${L('60.00 Hz')}.`}
+  else if(!agc){st='#FBBF24';w='الحلقة الأولية تعمل';why=`القاع ${L(nad.toFixed(2)+' Hz')} عند ${L(tn.toFixed(1)+' s')}،\nوالتردد يستقر نحو ${L(fss().toFixed(2)+' Hz')}.`}
+  else if(fv<59.995){st='#4ea1ff';w='الحلقة الثانوية تعمل';why=`أوامر رفع للمحطات،\nوالتردد يصعد ببطء.`}
+  else{st='#3ddc97';w='عاد إلى 60.00 Hz';why=`الأولى أوقفت الهبوط، والثانية أعادت الستين.\nالقادم: اليوم ١٩، فصل الأحمال.`}
+  v.style.setProperty('--st',st);$('vWord').textContent=w;$('vWhy').innerHTML=why;
+  $('mN').classList.toggle('flash',tripped&&Math.abs(t-tn)<1.5&&run);$('mR').classList.toggle('flash',agc&&tripped&&fv<59.995&&run);
+  document.querySelectorAll('#sS button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===S));document.querySelectorAll('#sP button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===dP));
+  document.querySelectorAll('#sV button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.v===V));
+  $('bAgc').textContent=agc?'🔓 الحلقة الثانوية: ON':'🔒 الحلقة الثانوية: OFF';$('bAgc').style.background=agc?'#3ddc97':'#152847';$('bAgc').style.color=agc?'#0A1628':'#3ddc97';
+  $('bRun').textContent=run?'⏸ إيقاف مؤقت':'▶ تشغيل';$('bTrip').textContent=tripped?'⚡ أعد الفقد بالقيم الحالية':'⚡ فقد '+dP+' MW';
+  chart();
+}
+let pendOn=null;
+function tick(now){if(last==null)last=now;const dt=Math.min(0.1,(now-last)/1000);last=now;if(run&&tripped){let h=dt*V;if(pendOn!=null&&!agc&&t+h>=pendOn){const a=Math.max(0,pendOn-t);step(a);agc=true;pendOn=null;h-=a}step(h)}ui();requestAnimationFrame(tick)}
+const reset=()=>{d=0;pm=0;rf=0;t=0;tripped=false;nad=60;tn=0;cur=[[0,60]];ton=null};
+const keep=()=>{if(tripped&&cur.length>2)prev={pts:cur}};
+const trip=()=>{keep();const a=agc&&pendOn==null;reset();agc=a;tripped=true;run=true};
+const pick=i=>{const[,s,p,on]=PRE[i];keep();S=s;dP=p;reset();agc=on===0;pendOn=on>0?on:null;tripped=true;run=true};
+$('pre').innerHTML=PRE.map((p,i)=>`<button type="button" data-p="${i}">${p[0].replace('AGC','<span class=en>AGC</span>').replace('30 s','<span class=en>30 s</span>')}</button>`).join('');
+document.querySelectorAll('#pre button').forEach((b,i)=>b.onclick=()=>pick(i));
+btns('sS',SS,S,v=>'S '+v.toLocaleString('en-US')+' MW');btns('sP',PS,dP,v=>'−'+v+' MW');btns('sV',VS,V,v=>'×'+v);
+document.querySelectorAll('#sS button').forEach(b=>b.onclick=()=>{S=+b.dataset.v;reset()});document.querySelectorAll('#sP button').forEach(b=>b.onclick=()=>{dP=+b.dataset.v;reset()});
+document.querySelectorAll('#sV button').forEach(b=>b.onclick=()=>{V=+b.dataset.v});
+$('bAgc').onclick=()=>{pendOn=null;agc=!agc;if(!agc)ton=null};
+$('bTrip').onclick=trip;$('bRun').onclick=()=>{run=!run};$('bRst').onclick=()=>{S=2000;dP=100;agc=false;pendOn=null;prev=null;reset()};
+$('tb').innerHTML=PRE.map(p=>{const r=runCase(p[1],p[2],p[3],TW);return `<tr><td style="font-family:inherit;text-align:right">${p[0]}</td><td>${r.nad.toFixed(2)}</td><td>${r.f30.toFixed(2)}</td><td>${r.fend.toFixed(2)}</td></tr>`}).join('');
+document.querySelectorAll('#opts .opt').forEach(b=>b.onclick=()=>{const o=b.dataset.o;document.querySelectorAll('#opts .opt').forEach(x=>x.className='opt'+(x.dataset.o==='B'?' ok':x===b?' no':''));
+  $('ans').innerHTML=o==='B'?'<b>صحيح (B).</b> <span class="en">(63/3000) / 21 = 0.001 pu = 0.06 Hz</span> هبوطًا.':'الإجابة <b>B</b>: <span class="en">59.94 Hz</span>. القانون <span class="en">Δf = −ΔP / (1/R + D)</span>، و<span class="en">60.00</span> تحتاج الحلقة الثانوية.'});
+reset();requestAnimationFrame(tick);
+window.__sim={PRE,goto:x=>{if(pendOn!=null&&!agc&&x>=pendOn){step(pendOn-t);agc=true;pendOn=null}step(x-t)},state:()=>({S,dP,agc,ton,f:f(),nad,tn,fss:fss(),t,ref:rf*S}),pick,step:x=>step(x),runCase};
+})();
+</script>
+</body>
+</html>
