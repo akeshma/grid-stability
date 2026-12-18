@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مكتبة الدروس · استقرار الشبكة في ٣٠ يوماً</title>
+<meta name="description" content="ملخص كل يوم من سلسلة «استقرار الشبكة في ٣٠ يوماً» في شرائح تتصفحها على جوالك أو تنزّلها PDF. بالعربية مع المصطلحات الإنجليزية. قيم توضيحية لأغراض تعليمية.">
+<link rel="canonical" href="https://akeshma.github.io/grid-stability/lessons/">
+<meta name="theme-color" content="#0A1628">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="استقرار الشبكة · ٣٠ يوماً">
+<meta property="og:locale" content="ar_SA">
+<meta property="og:title" content="مكتبة الدروس · استقرار الشبكة في ٣٠ يوماً">
+<meta property="og:description" content="ملخص كل يوم في شرائح تتصفحها على جوالك أو تنزّلها PDF.">
+<meta property="og:url" content="https://akeshma.github.io/grid-stability/lessons/">
+<meta property="og:image" content="https://akeshma.github.io/grid-stability/assets/og-home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://akeshma.github.io/grid-stability/assets/og-home.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
+</head>
+<body>
+<style>
+:root{--bg:#0A1628;--panel:#0F2038;--line:#1F3A5f;--fg:#E8F0FA;--muted:#93A9C6;--cyan:#22D3EE;--amber:#FBBF24;--ice:#C7D7EE;
+--f-display:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;--f-body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.7;
+ background-image:linear-gradient(rgba(34,211,238,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.035) 1px,transparent 1px);background-size:40px 40px}
+.wrap{max-width:980px;margin:0 auto;grid-template-columns:minmax(0,1fr);padding:28px max(16px,env(safe-area-inset-right,0px)) 48px max(16px,env(safe-area-inset-left,0px));display:grid;gap:20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.eyebrow{min-width:0;font-family:var(--f-mono);font-size:min(12px,2.7vw);letter-spacing:.06em;color:var(--muted);direction:ltr;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eyebrow b{color:var(--cyan)}
+.home{color:var(--cyan);text-decoration:none;font-size:14px;flex:none}
+h1{font-family:var(--f-display);font-size:clamp(28px,6vw,40px);line-height:1.25;margin:0}
+p{margin:0}.lede{color:var(--ice)}
+.ill{color:var(--amber);font-size:13px;border:1px solid rgba(251,191,36,.5);border-radius:6px;padding:2px 9px;justify-self:start}
+.series h2{font-family:var(--f-display);font-size:18px;margin:14px 0 12px;color:var(--c);border-top:2px solid var(--c);padding-top:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+@media (max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card .body{padding:8px 9px 10px}.card .t{font-size:14px}.btn{padding:6px 4px}}
+.card{min-width:0;display:flex;flex-direction:column;border-radius:14px;border:1px solid var(--line);background:var(--panel);overflow:hidden}
+.card .thumb{display:block;padding:0;border:0;background:#07111f;cursor:pointer;aspect-ratio:4/5;position:relative}
+.card .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.card .thumb .pg{position:absolute;left:8px;bottom:8px;font-size:12px;background:rgba(10,22,40,.85);border:1px solid var(--line);border-radius:6px;padding:0 7px}
+.card .body{padding:10px 12px 12px;display:grid;gap:8px;flex:1}
+.card .n{font-family:var(--f-mono);font-weight:600;color:var(--c);direction:ltr;text-align:right;font-size:13px}
+.card .t{font-family:var(--f-display);font-weight:600;line-height:1.45}
+.card .en{font-family:var(--f-mono);color:var(--muted);direction:ltr;text-align:right;font-size:12px;line-height:1.4}
+.acts{display:flex;gap:8px;margin-top:auto;flex-wrap:wrap}
+.btn{flex:1;text-align:center;font-size:13px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);color:var(--fg);text-decoration:none;background:none;font-family:inherit;cursor:pointer;white-space:nowrap}
+.btn.pri{border-color:var(--c);color:var(--c)}
+.btn:hover,.btn:focus-visible,.card .thumb:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
+.card.soon{opacity:.5}.card.soon .ph{font-size:12px;color:var(--muted)}
+footer{color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
+/* viewer */
+#v{position:fixed;inset:0;background:#050c18;display:none;flex-direction:column;z-index:10}
+#v.on{display:flex}
+#v header{display:flex;align-items:center;gap:10px;padding:10px max(14px,env(safe-area-inset-right,0px)) 10px max(14px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--line)}
+#v header .ttl{flex:1;min-width:0;font-family:var(--f-display);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v header .cnt{font-family:var(--f-mono);color:var(--muted);direction:ltr;font-size:13px}
+#v .x{font-size:22px;line-height:1;padding:4px 10px;flex:none}
+#v .sc{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;direction:ltr;scrollbar-width:none}
+#v .sc::-webkit-scrollbar{display:none}
+#v .sc figure{flex:0 0 100%;height:100%;margin:0;scroll-snap-align:center;display:flex;align-items:center;justify-content:center;padding:12px}
+#v .sc img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+#v footer{display:flex;gap:8px;justify-content:center;align-items:center;border:0;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px))}
+#v footer .btn{flex:0 1 auto;padding:7px 14px}
+#v .nav{font-family:var(--f-mono);min-width:44px}
+@media (hover:none){#v .nav{display:none}}
+</style>
+<div class="wrap">
+  <div class="top"><div class="eyebrow"><b>LESSON LIBRARY</b> · POWER SYSTEM STABILITY · 30 DAYS</div><a class="home" href="../">كل المحاكيات ←</a></div>
+  <h1>مكتبة الدروس</h1>
+  <p class="lede">ملخص كل يوم من السلسلة في شرائح قصيرة: تصفّحها هنا على جوالك، أو نزّلها PDF، أو افتح محاكي اليوم وجرّب بنفسك.</p>
+  <span class="ill">قيم توضيحية لأغراض تعليمية، وليست بيانات تشغيل فعلية</span>
+  <div id="list"></div>
+  <footer>يُضاف ملخص جديد مع كل حلقة. رابط مباشر لأي يوم: <span dir="ltr">lessons/#day-07</span></footer>
+</div>
+<div id="v" role="dialog" aria-modal="true" aria-label="عارض الشرائح">
+  <header><button class="btn x" id="vx" aria-label="إغلاق">×</button><span class="ttl" id="vt"></span><span class="cnt" id="vc"></span></header>
+  <div class="sc" id="vs"></div>
+  <footer><button class="btn nav" id="vp" aria-label="السابقة">‹</button><a class="btn pri" id="vpdf" download>تنزيل PDF</a><a class="btn" id="vsim">المحاكي</a><button class="btn nav" id="vn" aria-label="التالية">›</button></footer>
+</div>
+<script src="../assets/days.js"></script>
+<script src="data.js"></script>
+<script>
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const P2=n=>String(n).padStart(2,'0');
+let h='';
+for(const [sid,[c,name]] of Object.entries(SER)){
+  h+=`<section class="series" style="--c:${c}"><h2>${name}</h2><div class="grid">`;
+  for(const d of DAYS.filter(x=>x.s===sid)){
+    const nn=P2(d.n),L=LESSONS[d.n];
+    const head=`<span class="n">DAY ${nn}</span><span class="t">${isoT(d.t)}</span><span class="en">${esc(d.en)}</span>`;
+    if(!L){h+=`<div class="card soon"><div class="body">${head}<span class="ph">قريباً</span></div></div>`;continue;}
+    const sim=LIVE.includes(d.n)?`<a class="btn" href="../day-${nn}/">المحاكي</a>`:'';
+    h+=`<article class="card" id="c-${nn}"><button class="thumb" data-d="${d.n}" aria-label="تصفّح شرائح اليوم ${AR(d.n)}"><img src="slides/day-${nn}/01.jpg" alt="" loading="lazy" width="720" height="900"><span class="pg">${AR(L.pages)} شرائح</span></button>
+      <div class="body">${head}<div class="acts"><button class="btn pri" data-d="${d.n}">تصفّح</button><a class="btn" href="pdf/day-${nn}.pdf" download="Grid-Stability-Day${nn}.pdf">PDF</a>${sim}</div></div></article>`;
+  }
+  h+='</div></section>';
+}
+const list=document.getElementById('list');list.innerHTML=h;
+const V=document.getElementById('v'),VS=document.getElementById('vs'),VC=document.getElementById('vc');
+let cur=0,opener=null,last=0;
+function open(n,push){
+  const L=LESSONS[n],d=DAYS.find(x=>x.n===n);if(!L)return;
+  const nn=P2(n);
+  document.getElementById('vt').textContent=`اليوم ${AR(n)} · ${d.t}`;
+  let s='';for(let i=1;i<=L.pages;i++)s+=`<figure><img src="slides/day-${nn}/${P2(i)}.jpg" alt="الشريحة ${AR(i)} من ${AR(L.pages)}" width="720" height="900"${i>2?' loading="lazy"':''}></figure>`;
+  VS.innerHTML=s;VS.scrollLeft=0;cur=0;
+  const pdf=document.getElementById('vpdf');pdf.href=`pdf/day-${nn}.pdf`;pdf.download=`Grid-Stability-Day${nn}.pdf`;pdf.innerHTML=`تنزيل <bdi>PDF</bdi> · <bdi>${L.kb>=1000?(L.kb/1024).toFixed(1)+' MB':L.kb+' KB'}</bdi>`;
+  const sim=document.getElementById('vsim');sim.style.display=LIVE.includes(n)?'':'none';sim.href=`../day-${nn}/`;
+  last=n;V.classList.add('on');document.body.style.overflow='hidden';count();
+  if(push)history.pushState({d:n},'',`#day-${nn}`);
+  document.getElementById('vx').focus();
+}
+function close(back){V.classList.remove('on');document.body.style.overflow='';VS.innerHTML='';
+  if(back&&location.hash)history.pushState(null,'',location.pathname);if(opener)opener.focus();else if(last){const c=document.getElementById('c-'+P2(last));if(c)c.scrollIntoView({block:'center'});}}
+function count(){const n=VS.children.length;cur=Math.round(VS.scrollLeft/VS.clientWidth);VC.textContent=`${cur+1}/${n}`;}
+function go(k){const n=VS.children.length;cur=Math.max(0,Math.min(n-1,cur+k));VS.scrollTo({left:cur*VS.clientWidth,behavior:'smooth'});}
+VS.addEventListener('scroll',()=>requestAnimationFrame(count),{passive:true});
+list.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b){opener=b;open(+b.dataset.d,true);}});
+document.getElementById('vx').onclick=()=>close(true);
+document.getElementById('vp').onclick=()=>go(-1);
+document.getElementById('vn').onclick=()=>go(1);
+addEventListener('keydown',e=>{if(!V.classList.contains('on'))return;
+  if(e.key==='Escape')close(true);else if(e.key==='ArrowRight')go(1);else if(e.key==='ArrowLeft')go(-1);});
+function fromHash(){const m=location.hash.match(/^#day-(\d{1,2})$/);if(m&&LESSONS[+m[1]])open(+m[1],false);else if(V.classList.contains('on'))close(false);}
+addEventListener('popstate',fromHash);fromHash();
+</script>
+</body>
+</html>
