@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>منحنى التأرجح · Swing Curve · محاكاة</title>
+<meta name="description" content="وحدتان تصلان إلى القدرة نفسها: الأولى دفعة واحدة والثانية على دفعتين. غيّر القفزة ووقت الانتظار والتخميد. اليوم ٢٢ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<link rel="canonical" href="https://akeshma.github.io/grid-stability/day-22/">
+<meta name="theme-color" content="#0A1628">
+<meta property="og:type" content="website"><meta property="og:site_name" content="استقرار الشبكة · ٣٠ يوماً"><meta property="og:locale" content="ar_SA">
+<meta property="og:title" content="القدرة نفسها… فلماذا نجا مولّد واحد؟">
+<meta property="og:description" content="منحنى التأرجح: غيّر القفزة ووقت الانتظار بنفسك. اليوم ٢٢ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<meta property="og:url" content="https://akeshma.github.io/grid-stability/day-22/"><meta property="og:image" content="https://akeshma.github.io/grid-stability/day-22/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="فلماذا نجا مولّد واحد؟"><meta name="twitter:description" content="غيّر القفزة ووقت الانتظار. اليوم ٢٢ من ٣٠."><meta name="twitter:image" content="https://akeshma.github.io/grid-stability/day-22/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
+</head>
+<body>
+<style>
+/* Day 05–13 sim shell (sim.css) + Day22 body. Series accent (Rotor angle, Days 20–26) = white. */
+:root{--bg:#0A1628;--panel:#0F2038;--panel-2:#132a49;--line:#1F3A5f;--fg:#E8F0FA;--muted:#93A9C6;--white:#FFFFFF;
+--cyan:#22D3EE;--green:#34D399;--amber:#FBBF24;--coral:#FB7185;--ice:#C7D7EE;
+--f-display:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;--f-body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.65;
+background-image:linear-gradient(rgba(34,211,238,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.045) 1px,transparent 1px);background-size:54px 54px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:560px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px}
+.back{color:var(--cyan);text-decoration:none;font-size:14px;justify-self:start}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:var(--muted);direction:ltr;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eyebrow b{color:var(--cyan)}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance}
+h1{font-size:26px;font-weight:700}
+h2{font-size:16px;font-weight:600;color:var(--ice)}
+header{display:grid;gap:6px}header p{margin:0;color:var(--muted);font-size:14px}
+.ill{color:var(--amber);font-size:12px;border:1px solid rgba(251,191,36,.55);border-radius:6px;padding:1px 8px;justify-self:start}
+.en{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate}
+.status{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;display:grid;gap:8px;border-bottom:1px solid var(--line);overflow-anchor:none}
+.verdict{display:flex;align-items:center;gap:10px;height:62px;overflow:hidden;padding:9px 12px;border:1px solid var(--line);border-inline-start:4px solid var(--st,var(--green));border-radius:10px;background:var(--panel)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--st,var(--green));box-shadow:0 0 0 4px color-mix(in srgb,var(--st,var(--green)) 22%,transparent)}
+.verdict b{font-family:var(--f-display);font-size:17px;white-space:nowrap;color:var(--st,var(--green));min-width:96px;flex:none}
+.verdict span#vWhy{font-size:13px;color:var(--ice);min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.m{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c,var(--cyan));border-radius:10px;padding:6px 9px;min-width:0;height:66px}
+.m small{display:block;font-size:12px;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m .v{font-family:var(--f-mono);font-size:19px;font-weight:600;direction:ltr;text-align:right;color:var(--white);font-variant-numeric:tabular-nums;white-space:nowrap}
+.m .v i{font-style:normal;font-size:12px;color:var(--muted);margin-left:3px}
+.m .tg{font-size:10px;color:var(--amber);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;min-width:0}
+.card p{margin:0;font-size:13.5px;color:var(--muted)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:14px;padding:5px 6px;font-size:13.5px;flex:1 1 0;min-width:0;text-align:center;font-family:var(--f-mono);direction:ltr}
+.chip[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+.spd{display:flex;gap:6px;justify-content:flex-start;direction:ltr}
+.spd button{border:1px solid var(--line);background:var(--panel-2);color:var(--muted);border-radius:8px;padding:2px 10px;font-family:var(--f-mono);font-size:13px}
+.spd button[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
+svg{display:block;width:100%;height:auto;direction:ltr}
+svg text{font-family:var(--f-body)}
+svg .m2{font-family:var(--f-mono)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn2{border:1px solid var(--green);background:transparent;color:var(--green);border-radius:10px;padding:8px;font-size:14px}
+.btn2.solid{background:var(--green);color:var(--bg);font-weight:600}
+.btn2.hot{border-color:var(--coral);color:var(--coral);background:color-mix(in srgb,var(--coral) 14%,var(--panel-2));font-weight:600}
+.ctl{display:grid;gap:4px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.ctl label output{font-family:var(--f-mono);color:var(--white);direction:ltr}
+input[type=range]{direction:ltr;width:100%;accent-color:var(--amber);height:28px;margin:0}
+.rng{display:flex;justify-content:space-between;direction:ltr;font-family:var(--f-mono);font-size:11px;color:var(--muted);margin-top:-4px}
+.formula{font-family:var(--f-mono);direction:ltr;text-align:center;background:#0b1a30;border-radius:10px;padding:8px;color:var(--ice);font-size:12.5px;line-height:1.7}
+.formula b{color:var(--cyan);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--muted);font-weight:500;font-size:12.5px}
+td{font-family:var(--f-mono);direction:ltr;font-variant-numeric:tabular-nums}
+tr.on td{color:var(--cyan)}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:8px 4px;font-family:var(--f-mono);font-size:14px;direction:ltr}
+.opt.ok{border-color:var(--green);color:var(--green)}
+.opt.no{border-color:var(--amber);color:var(--amber)}
+.ans{font-size:14px;color:var(--ice);min-height:4.8em;margin:0}
+.ans b{color:var(--green)}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.lg i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-inline-end:5px}
+.note{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
+.note p{margin:0}
+@media (max-width:380px){.m .v{font-size:16px}}
+.hl{box-shadow:0 0 0 3px var(--amber),0 0 24px rgba(251,191,36,.6)!important;border-radius:10px}
+:root{--acc:#FFFFFF}
+.eyebrow b{color:var(--acc)}.back{color:var(--acc)}
+.meters{grid-template-columns:repeat(3,1fr)}
+.trip{border:1px solid #ef4444;background:#ef4444;color:#fff;width:100%;border-radius:10px;padding:10px;font-size:16px;font-weight:700;font-family:var(--f-body)}
+.ek{height:14px;border-radius:7px;background:#152847;overflow:hidden}.ek i{display:block;height:100%;background:var(--c)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-family:var(--f-mono);direction:ltr;justify-content:flex-end}.leg b{font-weight:600}
+.sr{display:grid;direction:ltr;grid-template-columns:1fr 1fr;gap:8px}.sr button{height:40px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);font-family:var(--f-mono);font-size:15px}
+.knob{display:grid;gap:6px;background:#0b1a30;border:1px solid var(--line);border-inline-start:4px solid var(--c);border-radius:10px;padding:8px 10px}
+.knob .hd{display:grid;gap:0}.knob .hd b{font-family:var(--f-display);font-size:15px}.knob .hd small{font-family:var(--f-mono);font-size:11px;color:var(--c);direction:ltr}
+.knob input{accent-color:var(--c)}
+.pm{display:grid;direction:ltr;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center}.pm button{height:36px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);font-family:var(--f-mono);font-size:18px}
+.pre{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.pre button{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:7px 4px;font-size:13px}
+.pre button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.next{border:1px solid var(--acc);background:var(--acc);color:var(--bg);border-radius:10px;padding:9px;font-size:15px;font-weight:600;font-family:var(--f-body)}
+.reset{border:1px solid var(--muted);background:transparent;color:var(--muted);border-radius:10px;padding:8px;font-size:14px}
+.hs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.hs button{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:6px;font-family:var(--f-mono);font-size:13px;direction:ltr}.hs button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.opts{grid-template-columns:1fr}#opts .opt{font-family:var(--f-body);direction:rtl}
+.m.flash{box-shadow:0 0 0 2px var(--c),0 0 18px var(--c)}
+h1,h2{text-wrap:balance}p,li{text-wrap:pretty}
+#vWhy{white-space:pre-line}
+p .en{white-space:nowrap}p .en,li .en,h1 .en,h2 .en,small .en,.knob b .en{font-family:var(--f-body)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tabs button{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:8px 4px;font-family:var(--f-mono);font-size:13px;direction:ltr}.tabs button[aria-pressed="true"]{border-color:var(--acc);background:var(--acc);color:var(--bg);font-weight:600}
+.tabs button small{display:block;font-family:var(--f-body);font-size:11px;direction:rtl}
+#ch{width:100%;height:auto;display:block}
+.pane[hidden]{display:none}
+table td,table th{font-family:var(--f-body)}
+.verdict.ok{--st:#34D399}.verdict.warn{--st:#FBBF24}.verdict.bad{--st:#ef4444}.verdict{--st:#93A9C6}
+.hs button{min-height:36px}
+</style>
+<div class="wrap" dir="rtl" lang="ar">
+  <a class="back" href="../">→ كل أيام السلسلة</a>
+  <header>
+    <div class="eyebrow"><b>DAY 22</b> · Power System Stability · Interactive</div>
+    <h1>القدرة نفسها…<br>فلماذا نجا مولّد واحد؟</h1>
+    <p>وحدتان متطابقتان تبدآن من <span class="en">0.80 pu</span> وتصلان إلى القدرة نفسها.</p>
+    <p>الأولى دفعة واحدة، والثانية على دفعتين بينهما انتظار.<br>غيّر القيم وراقب منحنى التأرجح.</p>
+    <span class="ill">محاكي تدريب · نموذج توضيحي، وليس شبكة&nbsp;فعلية</span>
+  </header>
+  <div class="status" aria-live="polite">
+    <div class="verdict" id="verdict"><span class="dot"></span><b id="vWord">…</b><span id="vWhy">…</span></div>
+    <div class="meters">
+      <div class="m" id="m1" style="--c:#ef4444"><small>الأولى · الآن δ</small><div class="v"><span id="o1">—</span><i>°</i></div><div class="tg" id="d1">&nbsp;</div></div>
+      <div class="m" id="m2" style="--c:#4ADE80"><small>الثانية · الآن δ</small><div class="v"><span id="o2">—</span><i>°</i></div><div class="tg" id="d2">&nbsp;</div></div>
+      <div class="m" id="m3" style="--c:#FBBF24"><small>نقطة اللاعودة</small><div class="v"><span id="o3">—</span><i>°</i></div><div class="tg" id="d3">&nbsp;</div></div>
+    </div>
+  </div>
+  <section class="card" aria-labelledby="h1s">
+    <h2 id="h1s">١. منحنى التأرجح <span class="en">δ–t</span></h2>
+    <svg viewBox="0 0 520 320" id="ch" role="img" aria-label="زاوية الوحدتين مع الزمن" style="width:100%;height:auto;display:block"></svg>
+    <div class="leg"><span><b style="color:#ef4444">━</b> 1 step</span><span><b style="color:#4ADE80">━</b> 2 steps</span><span><b style="color:#FBBF24">┅</b> no return</span></div>
+    <button class="trip" type="button" id="bT">ارفع القدرة الآن</button>
+    <div class="knob" style="--c:#FBBF24"><div class="hd"><b>القدرة النهائية <span class="en" id="pv"></span></b><small>Pm · pu</small></div><input class="rng" type="range" id="rP" min="1.00" max="1.70" step="0.05" value="1.60" aria-label="القدرة النهائية"></div>
+    <div class="knob" style="--c:#4ADE80"><div class="hd"><b>الانتظار بين الدفعتين <span class="en" id="wv"></span></b><small>wait · s</small></div><input class="rng" type="range" id="rW" min="0" max="8" step="0.1" value="7" aria-label="الانتظار بين الدفعتين"></div>
+    <div class="knob" style="--c:#22D3EE"><div class="hd"><b>التخميد <span class="en" id="dv"></span></b><small>D · pu</small></div><input class="rng" type="range" id="rD" min="0" max="24" step="2" value="8" aria-label="التخميد"></div>
+    <div class="knob" style="--c:#C7D7EE"><div class="hd"><b>ثابت القصور <span class="en" id="hv"></span></b><small>H · s</small></div><input class="rng" type="range" id="rH" min="3" max="8" step="1" value="5" aria-label="ثابت القصور"></div>
+    <button class="reset" type="button" id="bRst">↺ قيم الفيديو</button>
+  </section>
+  <section class="card" aria-labelledby="h3s">
+    <h2 id="h3s">٢. النتيجة بالأرقام</h2>
+    <table><thead><tr><th></th><th>الوحدة الأولى</th><th>الوحدة الثانية</th></tr></thead><tbody id="tb"></tbody></table>
+    <div class="formula">(2H/ω<sub>s</sub>) d²δ/dt² = Pm − Pmax · sin δ − D·Δω</div>
+    <p>القصور الذاتي يدفع الزاوية بعد هدفها، والتخميد يصغّر كل تأرجح.<br>إذا عبرت الزاوية نقطة اللاعودة فلن ترجع.</p>
+  </section>
+  <section class="card" aria-labelledby="h4s">
+    <h2 id="h4s">٣. اختبار</h2>
+    <p>زاد ثابت القصور <span class="en">H</span> من <span class="en">5</span> إلى <span class="en">8 s</span>، والقفزة نفسها.<br>ماذا يحدث للتأرجح؟</p>
+    <div class="opts" id="opts"><button class="opt" type="button" data-o="A">يصبح أسرع</button><button class="opt" type="button" data-o="B">يصبح أبطأ</button><button class="opt" type="button" data-o="C">لا يتغيّر</button></div>
+    <p class="ans" id="ans">اختر إجابتك.</p>
+  </section>
+  <div class="note">
+    <p>النموذج هو نفسه في الفيديو، وهو توضيحي: مولّد واحد على شبكة لانهائية (<span class="en">SMIB</span>) بتردد <span class="en">60 Hz</span>، وقمة المنحنى <span class="en">1.80 pu</span>. القفزة اللحظية فرض تدريبي، فالتوربين الحقيقي يرفع قدرته تدريجيًا. لا يشمل النموذج نظام الإثارة ومنظّم السرعة والحماية.</p>
+    <p>اليوم ٢٢ من سلسلة «استقرار الشبكة في ٣٠ يوماً» · محور زاوية الدوّار (الأيام ٢٠–٢٦) · م. موسى العكش، مدرب متعاون · <a href="../" style="color:var(--acc)">كل الأيام</a></p>
+  </div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id),R=Math.PI/180,PX=1.8,P0=.8,WS=2*Math.PI*60,TM=16;
+const E=x=>`<span class="en" style="direction:ltr;unicode-bidi:isolate;display:inline-block">${x}</span>`,F='font-family="IBM Plex Mono"';
+// same model as the video: 2H dw/dt = Pm - 1.80 sin d - D w ; dd/dt = ws w ; steps = [[time, Pm], ...]
+function run(st,D,H,T=TM,dt=1e-4){let d=Math.asin(P0/PX),w=0,mx=d,lost=false;const r=[],N=Math.round(T/dt);for(let i=0;i<=N;i++){if(i%100==0)r.push([i*dt,d/R]);mx=Math.max(mx,d);if(d>=Math.PI){lost=true;r.push([i*dt,180]);break}let p=P0;for(const s of st)if(i*dt>=s[0]-1e-9)p=s[1];w+=(p-PX*Math.sin(d)-D*w)/(2*H)*dt;d+=w*WS*dt}return{r,mx:mx/R,lost,t:r[r.length-1][0]}}
+let P=1.6,Wt=7,D=8,H=5,A,B,t=0,an=0,on=false;
+const eq=()=>Math.asin(P/PX)/R,X=a=>50+456*a/TM,Y=a=>284-262*a/185;
+const val=(C,q)=>C.r[Math.min(C.r.length-1,Math.floor(q/.01+1e-6))];
+function calc(){const m=(P0+P)/2;A=run([[0,P]],D,H);B=run([[0,m],[Wt,P]],D,H)}
+function draw(){let s='<rect width="520" height="320" fill="#0b1a30" rx="10"/>';for(const a of[0,60,120,180])s+=`<line x1="50" x2="506" y1="${Y(a)}" y2="${Y(a)}" stroke="#1F3A5f" stroke-dasharray="4 4"/><text x="44" y="${Y(a)+4}" fill="#93A9C6" font-size="12" ${F} text-anchor="end">${a}°</text>`;
+  for(const q of[0,4,8,12,16])s+=`<text x="${X(q)}" y="306" fill="#93A9C6" font-size="12" ${F} text-anchor="${q==16?'end':'middle'}">${q}${q==16?' s':''}</text>`;
+  const nr=180-eq();s+=`<line x1="50" x2="506" y1="${Y(nr)}" y2="${Y(nr)}" stroke="#FBBF24" stroke-width="2" stroke-dasharray="8 6"/><line x1="50" x2="506" y1="${Y(eq())}" y2="${Y(eq())}" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="3 5"/><text x="504" y="${Y(nr)-7}" fill="#FBBF24" font-size="13" font-weight="600" ${F} text-anchor="end">${nr.toFixed(2)}°</text><text x="504" y="${Y(eq())+17}" fill="#94A3B8" font-size="13" font-weight="600" ${F} text-anchor="end">${eq().toFixed(2)}°</text>`;
+  s+=`<line x1="${X(Wt)}" x2="${X(Wt)}" y1="${Y(0)}" y2="${Y(18)}" stroke="#4ADE80" stroke-width="3"/>`;
+  const ln=(C,c,w)=>{const n=C.r.filter(v=>v[0]<=t+1e-9);let q='';n.forEach((v,i)=>{if(i%3==0||i==n.length-1)q+=(q?'L':'M')+X(v[0]).toFixed(1)+' '+Y(v[1]).toFixed(1)});const e=n[n.length-1];return `<path d="${q}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round"/><circle cx="${X(e[0])}" cy="${Y(e[1])}" r="5" fill="#0b1a30" stroke="${c}" stroke-width="3"/>`};
+  s+=ln(B,'#4ADE80',2.6)+ln(A,'#ef4444',2.6);$('ch').innerHTML=s;
+  const sh=(C,o,d)=>{const L=C.lost&&t>=C.t-1e-9;$(o).textContent=L?'≥ 180':val(C,t)[1].toFixed(2);$(d).textContent=L?'فقدت التزامن':(t>=TM?'مستقرة أو تهدأ':'')||'\u00a0'};sh(A,'o1','d1');sh(B,'o2','d2');$('o3').textContent=nr.toFixed(2);$('d3').innerHTML=E('Pm '+P.toFixed(2)+' pu');
+  $('pv').textContent=P.toFixed(2)+' pu';$('wv').textContent=Wt.toFixed(1)+' s';$('dv').textContent=D+' pu';$('hv').textContent=H+' s'}
+function vd(c,w,y){$('verdict').className='verdict '+c;$('vWord').textContent=w;$('vWhy').innerHTML=y}
+function table(show){const c=(C,f)=>show?f(C):'—',st=C=>C.lost?'فقدت التزامن':'بقيت متزامنة',pk=C=>C.lost?E('≥ 180°'):E(C.mx.toFixed(2)+'°');const m=(P-P0)/2;
+  $('tb').innerHTML=`<tr><td>القفزة</td><td>${E('+'+(P-P0).toFixed(2))}</td><td>${E('+'+(m).toFixed(2)+' +'+(m).toFixed(2))}</td></tr><tr><td>أقصى زاوية</td><td>${c(A,pk)}</td><td>${c(B,pk)}</td></tr><tr><td>النتيجة</td><td>${c(A,st)}</td><td>${c(B,st)}</td></tr>`}
+function idle(){cancelAnimationFrame(an);on=false;t=0;calc();draw();table(false);vd('','جاهزتان','كلتاهما عند '+E('0.80 pu')+'. اضغط «ارفع القدرة الآن».')}
+function end(){on=false;table(true);if(A.lost&&!B.lost)vd('ok','نجت الثانية فقط','الوجهة واحدة، والفرق هو حجم القفزة.');else if(A.lost&&B.lost)vd('bad','ضاعت الوحدتان',Wt<3?'الدفعة الثانية جاءت قبل أن يهدأ التأرجح.':'التأرجح بعد الدفعة الثانية تجاوز نقطة اللاعودة.');else if(!A.lost&&!B.lost)vd('ok','نجت الوحدتان','القفزة الكاملة بقيت دون نقطة اللاعودة.');else vd('warn','نجت الأولى فقط','الدفعة الثانية جاءت والزاوية في أسوأ لحظة من التأرجح.')}
+function go(){cancelAnimationFrame(an);calc();t=0;on=true;table(false);$('ch').scrollIntoView({block:'center',behavior:'smooth'});vd('warn','ارتفعت القدرة','راقب المنحنيين…');const t0=performance.now();
+  const f=n=>{const u=Math.max(0,n-t0)/1000;t=u<2.4?u/2.4*1.2:Math.min(TM,1.2+(u-2.4)*4.2);draw();t<TM?an=requestAnimationFrame(f):end()};an=requestAnimationFrame(f)}
+$('rP').oninput=e=>{P=+e.target.value;idle()};$('rW').oninput=e=>{Wt=+e.target.value;idle()};$('rD').oninput=e=>{D=+e.target.value;idle()};$('rH').oninput=e=>{H=+e.target.value;idle()};
+$('bT').onclick=go;$('bRst').onclick=()=>{P=1.6;Wt=7;D=8;H=5;$('rP').value=P;$('rW').value=Wt;$('rD').value=D;$('rH').value=H;idle()};
+$('opts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;$('ans').innerHTML=b.dataset.o=='B'?'✔ صحيح. القصور الأكبر يبطئ التأرجح: الدورة ترتفع من '+E('0.89')+' إلى '+E('1.13 s')+' في هذا النموذج.':'✘ ليس هذا. ارفع '+E('H')+' إلى '+E('8 s')+' وقارن المسافة بين القمم.'};
+window.__sim={run};idle();
+})();
+</script>
+</body></html>
