@@ -106,6 +106,7 @@ tr.on td{color:var(--cyan)}
 .reset{border:1px solid var(--muted);background:transparent;color:var(--muted);border-radius:10px;padding:8px;font-size:14px}
 .hs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.hs button{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:6px;font-family:var(--f-mono);font-size:13px;direction:ltr}.hs button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
 .opts{grid-template-columns:1fr}#opts .opt{font-family:var(--f-body);direction:rtl}
+.m{height:auto;min-height:66px;padding-bottom:7px}table td{direction:rtl!important;unicode-bidi:isolate}.m .tg{line-height:1.5}
 .m.flash{box-shadow:0 0 0 2px var(--c),0 0 18px var(--c)}
 h1,h2{text-wrap:balance}p,li{text-wrap:pretty}
 #vWhy{white-space:pre-line}
@@ -121,7 +122,7 @@ table td,table th{font-family:var(--f-body)}
 <div class="wrap" dir="rtl" lang="ar">
   <a class="back" href="../">→ كل أيام السلسلة</a>
   <header>
-    <div class="eyebrow"><b>DAY 24</b> · Power System Stability · Interactive</div>
+    <div class="eyebrow"><b>DAY 24</b> · Power System Stability</div>
     <h1>القاطع لم يفتح!<br>كم بقي لهذا المولّد؟</h1>
     <p>عطل ثلاثي على أحد خطّين عند قضيب المحطة، فتنهار القدرة الكهربائية <span class="en">Pe</span> إلى الصفر.</p>
     <p>اختر متى يُفصل الخط وتوقّع النتيجة،<br>ثم شغّل العطل وتأكد.</p>
@@ -138,10 +139,10 @@ table td,table th{font-family:var(--f-body)}
   <section class="card" aria-labelledby="h1s">
     <h2 id="h1s">١. متى نفصل العطل؟</h2>
     <svg viewBox="0 0 520 340" id="ch" role="img" aria-label="منحنى القدرة مع الزاوية ومساحتا التسارع والتباطؤ" style="width:100%;height:auto;display:block"></svg>
-    <div class="leg" style="direction:rtl;justify-content:flex-start;font-family:var(--f-body)"><span><b style="color:#fff">━</b> <span class="en">Pe</span> بعد عزل الخط</span><span><b style="color:#94A3B8">┅</b> قبل العطل</span><span><b style="color:#FBBF24">━</b> قدرة التوربين <span class="en">Pm</span></span></div>
+    <div class="leg" style="direction:rtl;justify-content:flex-start;font-family:var(--f-body)"><span><b style="color:#fff">━</b> <span class="en">Pe</span> بعد عزل الخط</span><span><b style="color:#94A3B8">┅</b> قبل العطل</span><span><b style="color:#FBBF24">━</b> قدرة التوربين <span class="en">Pm</span></span><span><b style="color:#fff">┆</b> الزاوية الحرجة للفصل</span><span><b style="color:#ef4444">┆</b> نقطة اللاعودة</span></div>
     <button class="trip" type="button" id="bT">شغّل العطل</button>
     <div class="knob" style="--c:#FBBF24"><div class="hd"><b>زمن فصل العطل <span class="en" id="pv"></span></b><small>clearing time · ms</small></div><input class="rng" type="range" id="rP" min="50" max="350" step="1" value="250" aria-label="زمن فصل العطل بالميلي ثانية"></div>
-    <div class="hs" id="pre"><button type="button" data-p="83">83 ms</button><button type="button" data-p="200">200 ms</button><button type="button" data-p="250">250 ms</button></div>
+    <div class="hs" id="pre" style="direction:ltr"><button type="button" data-p="83">83 ms</button><button type="button" data-p="200">200 ms</button><button type="button" data-p="250">250 ms</button></div>
     <div class="knob" style="--c:#C7D7EE"><div class="hd"><b>ثابت القصور <span class="en" id="hv"></span></b><small>H · s</small></div><input class="rng" type="range" id="rH" min="3" max="8" step="1" value="5" aria-label="ثابت القصور"></div>
     <div class="hs" id="dmp" style="grid-template-columns:1fr 1fr"><button type="button" data-d="0" style="direction:rtl;font-family:var(--f-body)">بلا تخميد</button><button type="button" data-d="8" style="direction:rtl;font-family:var(--f-body)">مع تخميد <span class="en">D = 8 pu</span></button></div>
     <button class="reset" type="button" id="bRst">↺ قيم الفيديو</button>
@@ -150,7 +151,7 @@ table td,table th{font-family:var(--f-body)}
     <h2 id="h2s">٢. الزاوية مع الزمن</h2>
     <svg viewBox="0 0 520 240" id="c2" role="img" aria-label="زاوية المولّد مع الزمن" style="width:100%;height:auto;display:block"></svg>
     <table><tbody id="tb"></tbody></table>
-    <p>زمن الإزالة الحرج هو أطول زمن يبقى فيه العطل دون أن يضيع التزامن.<br>وهو هنا نحو <span class="en" id="lm"></span>. المساحتان <span class="en">A1</span> و<span class="en">A2</span> تُحسبان دائمًا بلا تخميد.</p>
+    <p>زمن الإزالة الحرج هو أطول زمن يبقى فيه العطل دون أن يضيع التزامن.<br>وهو هنا نحو <span class="en" id="lm"></span>. المساحتان <span class="en">A1</span> و<span class="en">A2</span> والزاوية الحرجة تُحسب دائمًا بلا تخميد.<br>عند النجاة نوقف العرض لحظة رجوع الزاوية إلى نقطة التشغيل الجديدة <span class="en">32.23°</span>، ثم يتأرجح حولها.</p>
   </section>
   <section class="card" aria-labelledby="h4s">
     <h2 id="h4s">٣. اختبار</h2>
@@ -165,43 +166,47 @@ table td,table th{font-family:var(--f-body)}
 </div>
 <script>
 (function(){
-const $=id=>document.getElementById(id),R=Math.PI/180,PM=.8,PRE=1.8,PST=1.5,WS=2*Math.PI*60,TM=.9;
+const $=id=>document.getElementById(id),R=Math.PI/180,PM=.8,PRE=1.8,PST=1.5,WS=2*Math.PI*60;
 const E=x=>`<span class="en" style="direction:ltr;unicode-bidi:isolate;display:inline-block">${x}</span>`,F='font-family="IBM Plex Mono"';
 // same model as the video: 2H dw/dt = Pm - Pe - D w ; dd/dt = ws w ; Pe = 0 until tc, then 1.50 sin d
 const D0=Math.asin(PM/PRE),NR=Math.PI-Math.asin(PM/PST),DC=Math.acos((PM*(NR-D0)+PST*Math.cos(NR))/PST);
+const EQ=Math.asin(PM/PST);
 const A1=x=>PM*(x-D0),A2=x=>PST*(Math.cos(x)-Math.cos(NR))-PM*(NR-x);
-function run(tc,H,D,T=6,dt=1e-4){let d=D0,w=0,mx=d,lost=false,dc=d;const r=[],N=Math.round(T/dt),nc=Math.round(tc/dt);for(let i=0;i<=N;i++){if(i==nc)dc=d;if(i%50==0&&i*dt<=TM+1e-9)r.push([i*dt,d/R]);mx=Math.max(mx,d);if(d>=Math.PI){lost=true;if(i*dt<=TM)r.push([i*dt,180]);return{r,mx:180,lost,t:i*dt,dc:dc/R}}
-  const f=(x,v)=>(PM-(i<nc?0:PST*Math.sin(x))-D*v)/(2*H),k1=f(d,w),dm=d+w*WS*dt/2,wm=w+k1*dt/2;d+=wm*WS*dt;w+=f(dm,wm)*dt}return{r,mx:mx/R,lost,t:TM,dc:dc/R}}
+// stops at 180 deg (lost) or when the rotor swings back through the new operating angle EQ (stable); t = that moment
+function run(tc,H,D,T=6,dt=1e-4){let d=D0,w=0,mx=d,dc=null;const r=[],N=Math.round(T/dt),nc=Math.round(tc/dt),m=Math.round(.005/dt);for(let i=0;i<=N;i++){if(i==nc)dc=d;if(i%m==0)r.push([i*dt,d/R]);mx=Math.max(mx,d);
+  if(d>=Math.PI){r.push([i*dt,180]);return{r,mx:180,lost:true,t:i*dt,dc:dc===null?180:dc/R}}
+  if(i>nc&&w<0&&d<=EQ){r.push([i*dt,EQ/R]);return{r,mx:mx/R,lost:false,t:i*dt,dc:dc/R}}
+  const f=(x,v)=>(PM-(i<nc?0:PST*Math.sin(x))-D*v)/(2*H),k1=f(d,w),dm=d+w*WS*dt/2,wm=w+k1*dt/2;d+=wm*WS*dt;w+=f(dm,wm)*dt}return{r,mx:mx/R,lost:false,t:T,dc:dc/R}}
 const cache={};function cct(H,D){const k=H+'|'+D;if(cache[k])return cache[k];if(!D)return cache[k]=Math.sqrt(4*H*(DC-D0)/(WS*PM));let a=.05,b=.6;for(let i=0;i<13;i++){const m=(a+b)/2;run(m,H,D,4,2e-4).lost?b=m:a=m}return cache[k]=a}
 let P=250,H=5,D=0,S,t=0,an=0;
-const X=a=>52+452*a/180,Y=p=>300-262*p/1.9,tc=()=>P/1000;
-const now=()=>{const k=Math.min(S.r.length-1,Math.floor(t/.005+1e-6));return S.r[k][1]};
+const X=a=>52+452*a/180,Y=p=>300-252*p/1.9,tc=()=>P/1000;
+const now=()=>{const k=Math.min(S.r.length-1,Math.floor(t/.005+1e-6));return t>=S.t-1e-9?S.r[S.r.length-1][1]:S.r[k][1]};
 function area(a,b,f,o=.88){if(b<=a)return'';const q=[`${X(a)},${Y(PM)}`];for(let i=0;i<=40;i++){const g=a+(b-a)*i/40;q.push(X(g).toFixed(1)+','+Y(PST*Math.sin(g*R)).toFixed(1))}q.push(`${X(b)},${Y(PM)}`);return `<polygon points="${q.join(' ')}" fill="${f}" opacity="${o}"/>`}
 const tx=(x,y,s,c,z=13,a='middle')=>`<text x="${x}" y="${y}" fill="${c}" font-size="${z}" font-weight="600" ${F} text-anchor="${a}" paint-order="stroke" stroke="#0b1a30" stroke-width="4">${s}</text>`;
 const cv=(p,c,w,ds='')=>{let q='';for(let a=0;a<=180;a+=2)q+=(q?'L':'M')+X(a).toFixed(1)+' '+Y(p*Math.sin(a*R)).toFixed(1);return `<path d="${q}" fill="none" stroke="${c}" stroke-width="${w}" ${ds}/>`};
-function draw(){const n=NR/R,c=S.dc,d=now(),go=t>0,flt=t<tc()-1e-9,lost=S.lost&&t>=Math.min(S.t,TM)-1e-9,far=go?Math.max(...S.r.filter(v=>v[0]<=t+1e-9).map(v=>v[1])):0,x1=go?Math.min(c,far):c;
+function draw(){const n=NR/R,c=S.dc,d=now(),go=t>0,flt=t<tc()-1e-9,lost=S.lost&&t>=S.t-1e-9,far=go?Math.max(...S.r.filter(v=>v[0]<=t+1e-9).map(v=>v[1])):0,x1=go?Math.min(c,far):c;
   let s='<defs><pattern id="hg" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#0d2a1c"/><rect width="3" height="8" fill="#4ADE80"/></pattern></defs><rect width="520" height="340" fill="#0b1a30" rx="10"/>';
   s+=`<rect x="${X(D0/R)}" y="${Y(PM)}" width="${Math.max(0,X(Math.min(c,n))-X(D0/R))}" height="${300-Y(PM)}" fill="#ef4444" opacity="${go?.35:.88}"/>`+(go?`<rect x="${X(D0/R)}" y="${Y(PM)}" width="${Math.max(0,X(Math.min(x1,n))-X(D0/R))}" height="${300-Y(PM)}" fill="#ef4444" opacity=".88"/>`:'')+area(c,n,'url(#hg)',.95)+(go&&!flt?area(c,Math.min(n,far),'#4ADE80',.95):'');
-  s+=cv(PRE,'#94A3B8',2,'stroke-dasharray="6 6"')+cv(PST,'#fff',3.5)+`<path d="M52 18V300H508" fill="none" stroke="#3a4c70" stroke-width="2"/><line x1="52" x2="504" y1="${Y(PM)}" y2="${Y(PM)}" stroke="#FBBF24" stroke-width="3"/><line x1="${X(DC/R)}" x2="${X(DC/R)}" y1="60" y2="300" stroke="#fff" stroke-width="2" stroke-dasharray="6 5"/><line x1="${X(n)}" x2="${X(n)}" y1="${Y(PM)}" y2="300" stroke="#ef4444" stroke-width="2" stroke-dasharray="6 5"/>`;
-  s+=tx(46,Y(PM)+5,'0.80','#FBBF24',13,'end')+tx(X(n)-5,Y(.12),n.toFixed(2)+'°','#ef4444',13,'end')+tx(X(DC/R),50,(DC/R).toFixed(2)+'°','#fff',13);for(const a of[0,90,180])s+=tx(X(a)-(a==180?8:0),320,a+'°','#93A9C6',12);
+  s+=cv(PRE,'#94A3B8',2,'stroke-dasharray="6 6"')+cv(PST,'#fff',3.5)+`<path d="M52 18V300H508" fill="none" stroke="#3a4c70" stroke-width="2"/><line x1="52" x2="504" y1="${Y(PM)}" y2="${Y(PM)}" stroke="#FBBF24" stroke-width="3"/><line x1="${X(DC/R)}" x2="${X(DC/R)}" y1="42" y2="300" stroke="#fff" stroke-width="2" stroke-dasharray="6 5"/><line x1="${X(n)}" x2="${X(n)}" y1="${Y(PM)}" y2="300" stroke="#ef4444" stroke-width="2" stroke-dasharray="6 5"/>`;
+  s+=tx(46,Y(PM)+5,'0.80','#FBBF24',13,'end')+tx(46,26,'pu','#93A9C6',12,'end')+tx(X(n)+5,Y(.07),n.toFixed(2)+'°','#ef4444',13,'start')+tx(X(DC/R),34,(DC/R).toFixed(2)+'°','#fff',13);for(const a of[0,90,180])s+=tx(X(a)-(a==180?8:0),320,a+'°','#93A9C6',12);
   if(X(c)-X(D0/R)>34)s+=tx((X(D0/R)+X(Math.min(c,n)))/2,Y(.36),'A1','#fff',16);if(c<n-22)s+=tx((X(c)+X(n))/2,Y(.92),'A2','#fff',16);
   s+=`<circle cx="${X(Math.max(0,d))}" cy="${Y(!go?PM:flt?0:PST*Math.max(0,Math.sin(d*R)))}" r="8" fill="#0b1a30" stroke="${go&&flt?'#ef4444':'#FBBF24'}" stroke-width="4"/>`;$('ch').innerHTML=s;
-  const X2=a=>52+452*a/TM,Y2=a=>206-190*(a+45)/230,L=cct(H,D);let z=`<rect width="520" height="240" fill="#0b1a30" rx="10"/><rect x="52" y="16" width="${X2(tc())-52}" height="190" fill="#ef4444" opacity=".16"/>`;for(const a of[0,60,120,180])z+=`<line x1="52" x2="504" y1="${Y2(a)}" y2="${Y2(a)}" stroke="#1F3A5f" stroke-dasharray="4 4"/>`+tx(46,Y2(a)+4,a+'°','#93A9C6',12,'end');for(const a of[0,.2,.4,.6,.8])z+=tx(X2(a),228,a+(a==.8?' s':''),'#93A9C6',12);
+  const L=cct(H,D),TX=Math.max(.8,S.t*1.06,L*1.15),X2=a=>52+452*a/TX,Y2=a=>206-190*a/185;let z=`<rect width="520" height="240" fill="#0b1a30" rx="10"/><rect x="52" y="16" width="${X2(tc())-52}" height="190" fill="#ef4444" opacity=".16"/>`;for(const a of[0,60,120,180])z+=`<line x1="52" x2="504" y1="${Y2(a)}" y2="${Y2(a)}" stroke="#1F3A5f" stroke-dasharray="4 4"/>`+tx(46,Y2(a)+4,a+'°','#93A9C6',12,'end');const st=TX>1.6?.5:.2;for(let k=0;k*st<=TX*.97;k++)z+=tx(X2(k*st),228,(k*st).toFixed(1)+((k+1)*st>TX*.97?' s':''),'#93A9C6',12);
   z+=`<line x1="52" x2="504" y1="${Y2(n)}" y2="${Y2(n)}" stroke="#ef4444" stroke-width="2" stroke-dasharray="8 6"/>`+tx(502,Y2(n)-6,n.toFixed(2)+'°','#ef4444',12,'end')+`<line x1="${X2(L)}" x2="${X2(L)}" y1="16" y2="206" stroke="#fff" stroke-width="2" stroke-dasharray="6 5"/>`+tx(X2(L)+6,200,'CCT','#fff',12,'start');
   const g=S.r.filter(v=>v[0]<=t+1e-9);let w='';g.forEach((v,i)=>{w+=(w?'L':'M')+X2(v[0]).toFixed(1)+' '+Y2(v[1]).toFixed(1)});z+=`<path d="${w}" fill="none" stroke="${lost?'#ef4444':'#fff'}" stroke-width="3"/>`;$('c2').innerHTML=z;
-  const a2=c*R<NR?A2(c*R):0;$('o1').textContent=A1(c*R).toFixed(2);$('o2').textContent=a2.toFixed(2);$('o3').textContent=lost?'≥ 180':d.toFixed(2);$('d3').textContent='t = '+t.toFixed(2)+' s';$('pv').textContent=P+' ms';$('hv').textContent=H+' s';$('lm').textContent=(L*1000).toFixed(D?0:1)+' ms';
+  const a2=c*R<NR?A2(c*R):0;$('o1').textContent=(c>=180?'≥ ':'')+A1(c*R).toFixed(2);$('o2').textContent=a2.toFixed(2);$('o3').textContent=lost?'≥ 180':d.toFixed(2);$('d3').textContent='t = '+Math.min(t,S.t).toFixed(2)+' s';$('pv').textContent=P+' ms';$('hv').textContent=H+' s';$('lm').textContent=(L*1000).toFixed(D?0:1)+' ms';
   document.querySelectorAll('#pre button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.p==P));document.querySelectorAll('#dmp button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d==D))}
 function vd(c,w,y){$('verdict').className='verdict '+c;$('vWord').textContent=w;$('vWhy').innerHTML=y}
-function table(show){$('tb').innerHTML=`<tr><td>زمن الفصل</td><td>${E(P+' ms')}</td></tr><tr><td>بالدورات</td><td>${E((P*.06).toFixed(1)+' @ 60 Hz')}</td></tr><tr><td>زاوية الفصل</td><td>${E(S.dc.toFixed(2)+'°')}</td></tr><tr><td>أقصى زاوية</td><td>${show?(S.lost?E('≥ 180°'):E(S.mx.toFixed(2)+'°')):'—'}</td></tr><tr><td>النتيجة</td><td>${show?(S.lost?'فقد التزامن بعد '+E(S.t.toFixed(2)+' s'):'عاد إلى التزامن'):'—'}</td></tr>`}
+function table(show){$('tb').innerHTML=`<tr><td>زمن الفصل</td><td>${E(P+' ms')}</td></tr><tr><td>بالدورات</td><td>${E((P*.06).toFixed(1)+' @ 60 Hz')}</td></tr><tr><td>زاوية الفصل</td><td>${S.dc>=180?E('≥ 180°')+' قبل الفصل':E(S.dc.toFixed(2)+'°')}</td></tr><tr><td>أقصى زاوية</td><td>${show?(S.lost?E('≥ 180°'):E(S.mx.toFixed(2)+'°')):'—'}</td></tr><tr><td>النتيجة</td><td>${show?(S.lost?'فقد التزامن بعد '+E(S.t.toFixed(2)+' s'):'عاد إلى التزامن بعد '+E(S.t.toFixed(2)+' s')):'—'}</td></tr>`}
 function idle(){cancelAnimationFrame(an);t=0;S=run(tc(),H,D);draw();table(false);vd('','العطل لم يبدأ','قارن '+E('A1')+' و'+E('A2')+'، وتوقّع، ثم اضغط «شغّل العطل».')}
-function end(){table(true);const L=cct(H,D)*1000,df=E(Math.abs(P-L).toFixed(1)+' ms');if(Math.abs(P-L)<1)vd('warn',S.lost?'ضاع التزامن عند الحد':'على الحد تقريبًا','ميلي ثانية واحدة قد تغيّر النتيجة.');else if(S.lost)vd('bad','ضاع التزامن','تأخر الفصل عن الحد بنحو '+df+'.');else vd('ok','عاد إلى التزامن','سبق الفصل الحد بنحو '+df+'.'+(D&&A1(S.dc*R)>A2(S.dc*R)?' التخميد هو ما أنقذه.':''))}
-function go(){cancelAnimationFrame(an);S=run(tc(),H,D);t=0;table(false);$('ch').scrollIntoView({block:'center',behavior:'smooth'});vd('bad','العطل قائم','الزاوية تكبر…');let ph=0;const T=S.lost?Math.min(S.t,TM):TM,t0=performance.now();
-  const f=n=>{const q=Math.max(0,n-t0)/1000,k=tc()/.12;t=Math.min(T,q<k?q*.12:tc()+(q-k)*.35);if(t>=tc()&&!ph){ph=1;vd('warn','انعزل الخط','هل يكفي المتاح للتباطؤ؟')}draw();t<T?an=requestAnimationFrame(f):end()};an=requestAnimationFrame(f)}
+function end(){table(true);const L=cct(H,D)*1000,df=E(Math.abs(P-L).toFixed(1)+' ms');if(Math.abs(P-L)<1)vd('warn',S.lost?'ضاع التزامن عند الحد':'على الحد تقريبًا','ميلي ثانية واحدة قد تغيّر النتيجة.');else if(S.lost)vd('bad','ضاع التزامن','تأخر الفصل عن الحد بنحو '+df);else vd('ok','عاد إلى التزامن','سبق الفصل الحد بنحو '+df+(D&&A1(S.dc*R)>A2(S.dc*R)?'، والتخميد هو ما أنقذه.':''))}
+function go(){cancelAnimationFrame(an);S=run(tc(),H,D);t=0;table(false);$('ch').scrollIntoView({block:'center',behavior:'smooth'});vd('bad','العطل قائم','الزاوية تكبر…');let ph=0;const T=S.t,sp=Math.max(.35,(T-tc())/4),t0=performance.now();
+  const f=n=>{const q=Math.max(0,n-t0)/1000,k=tc()/.12;t=Math.min(T,q<k?q*.12:tc()+(q-k)*sp);if(t>=tc()&&!ph){ph=1;vd('warn','انعزل الخط','هل يكفي المتاح للتباطؤ؟')}draw();t<T?an=requestAnimationFrame(f):end()};an=requestAnimationFrame(f)}
 $('rP').oninput=e=>{P=+e.target.value;idle()};$('rH').oninput=e=>{H=+e.target.value;idle()};
 document.querySelectorAll('#pre button').forEach(b=>b.onclick=()=>{P=+b.dataset.p;$('rP').value=P;idle()});document.querySelectorAll('#dmp button').forEach(b=>b.onclick=()=>{D=+b.dataset.d;idle()});
 $('bT').onclick=go;$('bRst').onclick=()=>{P=250;H=5;D=0;$('rP').value=P;$('rH').value=H;idle()};
 $('opts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;$('ans').innerHTML=b.dataset.o=='A'?'✔ صحيح. الزاوية الحرجة تبقى '+E('73.50°')+'، لكن المولّد الأثقل يصل إليها أبطأ، فيصير الحد نحو '+E('295 ms')+'.':'✘ ليس هذا. حرّك '+E('H')+' وراقب الحد '+E('CCT')+' على مخطط الزمن.'};
-window.__sim={run,A1,A2,cct,D0,NR,DC,R};idle();
+window.__sim={run,A1,A2,cct,D0,NR,DC,EQ,R};idle();
 })();
 </script>
 </body></html>
