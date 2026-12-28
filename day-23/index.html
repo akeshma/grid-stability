@@ -117,11 +117,12 @@ p .en{white-space:nowrap}p .en,li .en,h1 .en,h2 .en,small .en,.knob b .en{font-f
 table td,table th{font-family:var(--f-body)}
 .verdict.ok{--st:#34D399}.verdict.warn{--st:#FBBF24}.verdict.bad{--st:#ef4444}.verdict{--st:#93A9C6}
 .hs button{min-height:36px}
+.m{height:auto;min-height:66px;padding-bottom:7px}.m .tg{line-height:1.5}table td{direction:rtl!important;unicode-bidi:isolate}
 </style>
 <div class="wrap" dir="rtl" lang="ar">
   <a class="back" href="../">→ كل أيام السلسلة</a>
   <header>
-    <div class="eyebrow"><b>DAY 23</b> · Power System Stability · Interactive</div>
+    <div class="eyebrow"><b>DAY 23</b> · Power System Stability</div>
     <h1>أوقف الزمن هنا…<br>هل سيعود إلى التزامن؟</h1>
     <p>تقفز قدرة التوربين <span class="en">Pm</span> من <span class="en">0.80 pu</span> إلى القيمة التي تختارها.</p>
     <p>قارن المساحتين وتوقّع النتيجة،<br>ثم شغّل الزمن وتأكد.</p>
@@ -138,10 +139,10 @@ table td,table th{font-family:var(--f-body)}
   <section class="card" aria-labelledby="h1s">
     <h2 id="h1s">١. المساحتان على منحنى القدرة</h2>
     <svg viewBox="0 0 520 340" id="ch" role="img" aria-label="منحنى القدرة مع الزاوية ومساحتا التسارع والتباطؤ" style="width:100%;height:auto;display:block"></svg>
-    <div class="leg" style="direction:rtl;justify-content:flex-start;font-family:var(--f-body)"><span><b style="color:#fff">━</b> القدرة الكهربائية <span class="en">Pe</span></span><span><b style="color:#FBBF24">━</b> قدرة التوربين <span class="en">Pm</span></span></div>
+    <div class="leg" style="direction:rtl;justify-content:flex-start;font-family:var(--f-body)"><span><b style="color:#fff">━</b> القدرة الكهربائية <span class="en">Pe</span></span><span><b style="color:#FBBF24">━</b> قدرة التوربين <span class="en">Pm</span></span><span><b style="color:#ef4444">┆</b> نقطة اللاعودة</span></div>
     <button class="trip" type="button" id="bT">شغّل الزمن</button>
     <div class="knob" style="--c:#FBBF24"><div class="hd"><b>القدرة بعد القفزة <span class="en" id="pv"></span></b><small>Pm · pu</small></div><input class="rng" type="range" id="rP" min="1.00" max="1.75" step="0.01" value="1.60" aria-label="القدرة بعد القفزة"></div>
-    <div class="hs"><button type="button" data-p="1.5">1.50 pu</button><button type="button" data-p="1.54">1.54 pu</button><button type="button" data-p="1.6">1.60 pu</button></div>
+    <div class="hs" style="direction:ltr"><button type="button" data-p="1.5">1.50 pu</button><button type="button" data-p="1.54">1.54 pu</button><button type="button" data-p="1.6">1.60 pu</button></div>
     <div class="knob" style="--c:#C7D7EE"><div class="hd"><b>ثابت القصور <span class="en" id="hv"></span></b><small>H · s</small></div><input class="rng" type="range" id="rH" min="3" max="8" step="1" value="5" aria-label="ثابت القصور"></div>
     <button class="reset" type="button" id="bRst">↺ قيم الفيديو</button>
   </section>
@@ -149,7 +150,7 @@ table td,table th{font-family:var(--f-body)}
     <h2 id="h2s">٢. الزاوية مع الزمن</h2>
     <svg viewBox="0 0 520 240" id="c2" role="img" aria-label="زاوية المولّد مع الزمن" style="width:100%;height:auto;display:block"></svg>
     <table><tbody id="tb"></tbody></table>
-    <p>إذا كان المتاح للتباطؤ أكبر من مساحة التسارع، يعود المولّد إلى التزامن.<br>وعند تساويهما تمامًا نكون على الحد، وهو <span class="en" id="lm"></span>.</p>
+    <p>إذا كان المتاح للتباطؤ أكبر من مساحة التسارع، يعود المولّد إلى التزامن.<br>وعند تساويهما تمامًا نكون على الحد، وهو نحو <span class="en" id="lm"></span>.<br>عند النجاة نوقف العرض لحظة رجوع الزاوية إلى نقطة التقاطع <span class="en" id="eq"></span>، ثم يتأرجح حولها.</p>
   </section>
   <section class="card" aria-labelledby="h4s">
     <h2 id="h4s">٣. اختبار</h2>
@@ -164,17 +165,18 @@ table td,table th{font-family:var(--f-body)}
 </div>
 <script>
 (function(){
-const $=id=>document.getElementById(id),R=Math.PI/180,PX=1.8,P0=.8,WS=2*Math.PI*60,TM=2.5;
+const $=id=>document.getElementById(id),R=Math.PI/180,PX=1.8,P0=.8,WS=2*Math.PI*60,TM=1.8;
 const E=x=>`<span class="en" style="direction:ltr;unicode-bidi:isolate;display:inline-block">${x}</span>`,F='font-family="IBM Plex Mono"';
 // same model as the video, no damping: 2H dw/dt = Pm - 1.80 sin d ; dd/dt = ws w
 const D0=Math.asin(P0/PX),d1=p=>Math.asin(p/PX);
 const A1=p=>p*(d1(p)-D0)-PX*(Math.cos(D0)-Math.cos(d1(p))),A2=p=>2*PX*Math.cos(d1(p))-p*(Math.PI-2*d1(p));
 const LIM=(()=>{let a=P0,b=PX-1e-9;for(let i=0;i<50;i++){const m=(a+b)/2;A2(m)>A1(m)?a=m:b=m}return a})();
-function run(p,H,T=TM,dt=1e-4){let d=D0,w=0,mx=d,lost=false;const r=[],N=Math.round(T/dt);for(let i=0;i<=N;i++){if(i%50==0)r.push([i*dt,d/R]);mx=Math.max(mx,d);if(d>=Math.PI){lost=true;r.push([i*dt,180]);break}w+=(p-PX*Math.sin(d))/(2*H)*dt;d+=w*WS*dt}return{r,mx:mx/R,lost,t:r[r.length-1][0]}}
+// stops at 180 deg (lost) or when the angle swings back through the crossing point d1 (stable)
+function run(p,H,T=6,dt=1e-4){let d=D0,w=0,mx=d,lost=false;const e=d1(p);const r=[],N=Math.round(T/dt);for(let i=0;i<=N;i++){if(i%50==0)r.push([i*dt,d/R]);mx=Math.max(mx,d);if(d>=Math.PI){lost=true;r.push([i*dt,180]);break}if(w<0&&d<=e){r.push([i*dt,e/R]);break}w+=(p-PX*Math.sin(d))/(2*H)*dt;d+=w*WS*dt}return{r,mx:mx/R,lost,t:r[r.length-1][0]}}
 function dmax(p){let a=d1(p),b=Math.PI-a;for(let i=0;i<50;i++){const m=(a+b)/2;p*(m-D0)-PX*(Math.cos(D0)-Math.cos(m))>0?a=m:b=m}return a/R}
 let P=1.6,H=5,S,t=0,an=0,done=false;
 const X=a=>52+452*a/180,Y=p=>300-262*(p-.5)/1.4;
-const now=()=>{const k=Math.min(S.r.length-1,Math.floor(t/.005+1e-6));return S.r[k][1]};
+const now=()=>{if(t>=S.t-1e-9)return S.r[S.r.length-1][1];const k=Math.min(S.r.length-1,Math.floor(t/.005+1e-6));return S.r[k][1]};
 function area(a,b,f,o=.88){if(b<=a)return'';const q=[`${X(a)},${Y(P)}`];for(let i=0;i<=40;i++){const g=a+(b-a)*i/40;q.push(X(g).toFixed(1)+','+Y(PX*Math.sin(g*R)).toFixed(1))}q.push(`${X(b)},${Y(P)}`);return `<polygon points="${q.join(' ')}" fill="${f}" opacity="${o}"/>`}
 const tx=(x,y,s,c,z=13,a='middle')=>`<text x="${x}" y="${y}" fill="${c}" font-size="${z}" font-weight="600" ${F} text-anchor="${a}" paint-order="stroke" stroke="#0b1a30" stroke-width="4">${s}</text>`;
 function draw(){const e=d1(P)/R,n=180-e,d=now(),lost=S.lost&&t>=S.t-1e-9;let s='<defs><pattern id="hg" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#0d2a1c"/><rect width="3" height="8" fill="#4ADE80"/></pattern><clipPath id="cp"><rect x="52" y="14" width="452" height="286"/></clipPath></defs><rect width="520" height="340" fill="#0b1a30" rx="10"/>';
@@ -182,25 +184,25 @@ function draw(){const e=d1(P)/R,n=180-e,d=now(),lost=S.lost&&t>=S.t-1e-9;let s='
   s+=area(D0/R,e,'#ef4444')+area(e,n,'url(#hg)',.95)+(go?area(e,Math.min(n,far),'#4ADE80',.95):'');
   let q='';for(let a=0;a<=180;a+=2)q+=(q?'L':'M')+X(a).toFixed(1)+' '+Y(PX*Math.sin(a*R)).toFixed(1);
   s+=`<path clip-path="url(#cp)" d="${q}" fill="none" stroke="#fff" stroke-width="3.5"/><path d="M52 18V300H508" fill="none" stroke="#3a4c70" stroke-width="2"/><line x1="52" x2="504" y1="${Y(P)}" y2="${Y(P)}" stroke="#FBBF24" stroke-width="3"/><line x1="52" x2="${X(D0/R)}" y1="${Y(.8)}" y2="${Y(.8)}" stroke="#94A3B8" stroke-dasharray="4 4"/><line x1="${X(n)}" x2="${X(n)}" y1="${Y(P)}" y2="300" stroke="#ef4444" stroke-width="2" stroke-dasharray="6 5"/>`;
-  s+=tx(46,Y(P)+5,P.toFixed(2),'#FBBF24',13,'end')+tx(46,Y(.8)+5,'0.80','#94A3B8',13,'end')+tx(X(n)-5,Y(.72),n.toFixed(2)+'°','#ef4444',13,'end');for(const a of[0,90,180])s+=tx(X(a)-(a==180?8:0),320,a+'°','#93A9C6',12);
+  s+=tx(46,22,'pu','#93A9C6',12,'end')+tx(46,Y(P)+5,P.toFixed(2),'#FBBF24',13,'end')+tx(46,Y(.8)+5,'0.80','#94A3B8',13,'end')+tx(X(n)-5,Y(.72),n.toFixed(2)+'°','#ef4444',13,'end');for(const a of[0,90,180])s+=tx(X(a)-(a==180?8:0),320,a+'°','#93A9C6',12);
   if(P>=1.2)s+=tx(X(35),Y(P)+24,'A1','#fff',16);s+=tx(X(90),Y(PX)-9,'A2','#4ADE80',16);
   const y=PX*Math.sin(d*R);if(y>=.5)s+=`<circle cx="${X(d)}" cy="${Y(y)}" r="8" fill="#0b1a30" stroke="#FBBF24" stroke-width="4"/>`;$('ch').innerHTML=s;
-  const X2=a=>52+452*a/TM,Y2=a=>206-190*a/185;let z='<rect width="520" height="240" fill="#0b1a30" rx="10"/>';for(const a of[0,60,120,180])z+=`<line x1="52" x2="504" y1="${Y2(a)}" y2="${Y2(a)}" stroke="#1F3A5f" stroke-dasharray="4 4"/>`+tx(46,Y2(a)+4,a+'°','#93A9C6',12,'end');for(const a of[0,1,2])z+=tx(X2(a),228,a+(a==2?' s':''),'#93A9C6',12);
+  const X2=a=>52+452*a/TM,Y2=a=>206-190*a/185;let z='<rect width="520" height="240" fill="#0b1a30" rx="10"/>';for(const a of[0,60,120,180])z+=`<line x1="52" x2="504" y1="${Y2(a)}" y2="${Y2(a)}" stroke="#1F3A5f" stroke-dasharray="4 4"/>`+tx(46,Y2(a)+4,a+'°','#93A9C6',12,'end');for(const a of[0,.5,1,1.5])z+=tx(X2(a),228,a.toFixed(1)+(a==1.5?' s':''),'#93A9C6',12);
   z+=`<line x1="52" x2="504" y1="${Y2(n)}" y2="${Y2(n)}" stroke="#ef4444" stroke-width="2" stroke-dasharray="8 6"/>`+tx(502,Y2(n)-6,n.toFixed(2)+'°','#ef4444',12,'end');
   const g=S.r.filter(v=>v[0]<=t+1e-9);let w='';g.forEach((v,i)=>{if(i%2==0||i==g.length-1)w+=(w?'L':'M')+X2(v[0]).toFixed(1)+' '+Y2(v[1]).toFixed(1)});z+=`<path d="${w}" fill="none" stroke="${lost?'#ef4444':'#fff'}" stroke-width="3"/>`;$('c2').innerHTML=z;
-  $('o1').textContent=A1(P).toFixed(2);$('o2').textContent=A2(P).toFixed(2);$('o3').textContent=lost?'≥ 180':d.toFixed(2);$('d3').textContent='t = '+t.toFixed(2)+' s';$('pv').textContent=P.toFixed(2)+' pu';$('hv').textContent=H+' s';$('lm').textContent=LIM.toFixed(2)+' pu';
+  $('o1').textContent=A1(P).toFixed(2);$('o2').textContent=A2(P).toFixed(2);$('o3').textContent=lost?'≥ 180':d.toFixed(2);$('d3').textContent='t = '+t.toFixed(2)+' s';$('pv').textContent=P.toFixed(2)+' pu';$('hv').textContent=H+' s';$('lm').textContent=LIM.toFixed(2)+' pu';$('eq').textContent=e.toFixed(2)+'°';
   document.querySelectorAll('.hs button').forEach(b=>b.setAttribute('aria-pressed',Math.abs(+b.dataset.p-P)<.001))}
 function vd(c,w,y){$('verdict').className='verdict '+c;$('vWord').textContent=w;$('vWhy').innerHTML=y}
 function table(show){$('tb').innerHTML=`<tr><td>القفزة</td><td>${E('+'+(P-P0).toFixed(2)+' pu')}</td></tr><tr><td>نقطة التقاطع</td><td>${E((d1(P)/R).toFixed(2)+'°')}</td></tr><tr><td>أقصى زاوية</td><td>${show?(S.lost?E('≥ 180°'):E(dmax(P).toFixed(2)+'°')):'—'}</td></tr><tr><td>النتيجة</td><td>${show?(S.lost?'فقد التزامن بعد '+E(S.t.toFixed(2)+' s'):'عاد إلى التزامن'):'—'}</td></tr>`}
 function idle(){cancelAnimationFrame(an);t=0;S=run(P,H);draw();table(false);vd('','الزمن متوقف','قارن '+E('A1')+' و'+E('A2')+'، وتوقّع، ثم اضغط «شغّل الزمن».')}
-function end(){table(true);const x=E(A2(P).toFixed(2)),y=E(A1(P).toFixed(2)),near=Math.abs(P-LIM)<.006;if(near)vd('warn',S.lost?'ضاع التزامن عند الحد':'على الحد تقريبًا','المساحتان متساويتان تقريبًا، وأي زيادة صغيرة تغيّر النتيجة.');else if(S.lost)vd('bad','ضاع التزامن','المتاح للتباطؤ '+x+' أصغر من التسارع '+y+'.');else vd('ok','عاد إلى التزامن','المتاح للتباطؤ '+x+' أكبر من التسارع '+y+'.')}
-function go(){cancelAnimationFrame(an);S=run(P,H);t=0;table(false);$('ch').scrollIntoView({block:'center',behavior:'smooth'});vd('warn','الزمن يتحرك','راقب المساحة الخضراء…');const T=S.lost?S.t:TM,t0=performance.now();
+function end(){table(true);const x=E(A2(P).toFixed(2)),y=E(A1(P).toFixed(2)),near=Math.abs(P-LIM)<.006;if(near)vd('warn',S.lost?'ضاع التزامن عند الحد':'على الحد تقريبًا','المساحتان متساويتان تقريبًا.');else if(S.lost)vd('bad','ضاع التزامن','المتاح للتباطؤ '+x+' أصغر من التسارع '+y+'.');else vd('ok','عاد إلى التزامن','المتاح للتباطؤ '+x+' أكبر من التسارع '+y+'.')}
+function go(){cancelAnimationFrame(an);S=run(P,H);t=0;table(false);$('ch').scrollIntoView({block:'center',behavior:'smooth'});vd('warn','الزمن يتحرك','راقب المساحة الخضراء…');const T=S.t,t0=performance.now();
   const f=n=>{t=Math.min(T,Math.max(0,n-t0)/1000*.4);draw();t<T?an=requestAnimationFrame(f):end()};an=requestAnimationFrame(f)}
 $('rP').oninput=e=>{P=+e.target.value;idle()};$('rH').oninput=e=>{H=+e.target.value;idle()};
 document.querySelectorAll('.hs button').forEach(b=>b.onclick=()=>{P=+b.dataset.p;$('rP').value=P;idle()});
 $('bT').onclick=go;$('bRst').onclick=()=>{P=1.6;H=5;$('rP').value=P;$('rH').value=H;idle()};
 $('opts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;$('ans').innerHTML=b.dataset.o=='C'?'✔ صحيح. المساحتان لا تعتمدان على '+E('H')+'، فالحد يبقى '+E('1.54 pu')+'. القصور الأكبر يبطئ الحركة فقط.':'✘ ليس هذا. حرّك '+E('H')+' وراقب '+E('A1')+' و'+E('A2')+': هل تتغيّران؟'};
-window.__sim={run,A1,A2,LIM,dmax};idle();
+window.__sim={run,A1,A2,LIM,dmax,d1,R};idle();
 })();
 </script>
 </body></html>
