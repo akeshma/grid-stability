@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>تنسيق الحماية · Protection Coordination · محاكاة</title>
+<meta name="description" content="اختر مكان الخلل، وبدّل بين حماية منسّقة وغير منسّقة، وراقب كم حيًا ينطفئ. اليوم ٢٩ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<link rel="canonical" href="https://akeshma.github.io/grid-stability/day-29/">
+<meta name="theme-color" content="#0A1628">
+<meta property="og:type" content="website"><meta property="og:site_name" content="استقرار الشبكة · ٣٠ يوماً"><meta property="og:locale" content="ar_SA">
+<meta property="og:title" content="خلل في خط واحد، فلماذا انطفأت المنطقة كلها؟">
+<meta property="og:description" content="شغّل الخلل، وراقب أي قاطع يفصل أولًا وكم حيًا ينطفئ. اليوم ٢٩ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<meta property="og:url" content="https://akeshma.github.io/grid-stability/day-29/"><meta property="og:image" content="https://akeshma.github.io/grid-stability/day-29/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="خلل في خط واحد، فلماذا انطفأت المنطقة كلها؟"><meta name="twitter:description" content="شغّل الخلل، وراقب من يفصل أولًا. اليوم ٢٩ من ٣٠."><meta name="twitter:image" content="https://akeshma.github.io/grid-stability/day-29/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
+</head>
+<body>
+<style>
+/* Day 05–13 sim shell (sim.css) + Day28 body. Series accent (Disturbances, Days 27–30) = coral. */
+:root{--bg:#0A1628;--panel:#0F2038;--panel-2:#132a49;--line:#1F3A5f;--fg:#E8F0FA;--muted:#93A9C6;--white:#FFFFFF;
+--cyan:#22D3EE;--green:#34D399;--amber:#FBBF24;--coral:#FB7185;--ice:#C7D7EE;
+--f-display:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;--f-body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.65;
+background-image:linear-gradient(rgba(34,211,238,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.045) 1px,transparent 1px);background-size:54px 54px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:560px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px}
+.back{color:var(--cyan);text-decoration:none;font-size:14px;justify-self:start}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:var(--muted);direction:ltr;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eyebrow b{color:var(--cyan)}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance}
+h1{font-size:26px;font-weight:700}
+h2{font-size:16px;font-weight:600;color:var(--ice)}
+header{display:grid;gap:6px}header p{margin:0;color:var(--muted);font-size:14px}
+.ill{color:var(--amber);font-size:12px;border:1px solid rgba(251,191,36,.55);border-radius:6px;padding:1px 8px;justify-self:start}
+.en{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate}
+.status{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;display:grid;gap:8px;border-bottom:1px solid var(--line);overflow-anchor:none}
+.verdict{display:flex;align-items:center;gap:10px;height:62px;overflow:hidden;padding:9px 12px;border:1px solid var(--line);border-inline-start:4px solid var(--st,var(--green));border-radius:10px;background:var(--panel)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--st,var(--green));box-shadow:0 0 0 4px color-mix(in srgb,var(--st,var(--green)) 22%,transparent)}
+.verdict b{font-family:var(--f-display);font-size:17px;white-space:nowrap;color:var(--st,var(--green));min-width:96px;flex:none}
+.verdict span#vWhy{font-size:13px;color:var(--ice);min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.m{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c,var(--cyan));border-radius:10px;padding:6px 9px;min-width:0;height:66px}
+.m small{display:block;font-size:12px;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m .v{font-family:var(--f-mono);font-size:19px;font-weight:600;direction:ltr;text-align:right;color:var(--white);font-variant-numeric:tabular-nums;white-space:nowrap}
+.m .v i{font-style:normal;font-size:12px;color:var(--muted);margin-left:3px}
+.m .tg{font-size:10px;color:var(--amber);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;min-width:0}
+.card p{margin:0;font-size:13.5px;color:var(--muted)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:14px;padding:5px 6px;font-size:13.5px;flex:1 1 0;min-width:0;text-align:center;font-family:var(--f-mono);direction:ltr}
+.chip[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+.spd{display:flex;gap:6px;justify-content:flex-start;direction:ltr}
+.spd button{border:1px solid var(--line);background:var(--panel-2);color:var(--muted);border-radius:8px;padding:2px 10px;font-family:var(--f-mono);font-size:13px}
+.spd button[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
+svg{display:block;width:100%;height:auto;direction:ltr}
+svg text{font-family:var(--f-body)}
+svg .m2{font-family:var(--f-mono)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn2{border:1px solid var(--green);background:transparent;color:var(--green);border-radius:10px;padding:8px;font-size:14px}
+.btn2.solid{background:var(--green);color:var(--bg);font-weight:600}
+.btn2.hot{border-color:var(--coral);color:var(--coral);background:color-mix(in srgb,var(--coral) 14%,var(--panel-2));font-weight:600}
+.ctl{display:grid;gap:4px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.ctl label output{font-family:var(--f-mono);color:var(--white);direction:ltr}
+input[type=range]{direction:ltr;width:100%;accent-color:var(--amber);height:28px;margin:0}
+.rng{display:flex;justify-content:space-between;direction:ltr;font-family:var(--f-mono);font-size:11px;color:var(--muted);margin-top:-4px}
+.formula{font-family:var(--f-mono);direction:ltr;text-align:center;background:#0b1a30;border-radius:10px;padding:8px;color:var(--ice);font-size:12.5px;line-height:1.7}
+.formula b{color:var(--cyan);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--muted);font-weight:500;font-size:12.5px}
+td{font-family:var(--f-mono);direction:ltr;font-variant-numeric:tabular-nums}
+tr.on td{color:var(--cyan)}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:8px 4px;font-family:var(--f-mono);font-size:14px;direction:ltr}
+.opt.ok{border-color:var(--green);color:var(--green)}
+.opt.no{border-color:var(--amber);color:var(--amber)}
+.ans{font-size:14px;color:var(--ice);min-height:4.8em;margin:0}
+.ans b{color:var(--green)}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.lg i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-inline-end:5px}
+.note{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
+.note p{margin:0}
+@media (max-width:380px){.m .v{font-size:16px}}
+.hl{box-shadow:0 0 0 3px var(--amber),0 0 24px rgba(251,191,36,.6)!important;border-radius:10px}
+:root{--acc:#FB7185}
+h1{padding-top:.18em}
+.eyebrow b{color:var(--acc)}.back{color:var(--acc)}
+.meters{grid-template-columns:repeat(3,1fr)}
+.trip{border:1px solid #ef4444;background:#ef4444;color:#fff;width:100%;border-radius:10px;padding:10px;font-size:16px;font-weight:700;font-family:var(--f-body)}
+.ek{height:14px;border-radius:7px;background:#152847;overflow:hidden}.ek i{display:block;height:100%;background:var(--c)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-family:var(--f-mono);direction:ltr;justify-content:flex-end}.leg b{font-weight:600}
+.sr{display:grid;direction:ltr;grid-template-columns:1fr 1fr;gap:8px}.sr button{height:40px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);font-family:var(--f-mono);font-size:15px}
+.knob{display:grid;gap:6px;background:#0b1a30;border:1px solid var(--line);border-inline-start:4px solid var(--c);border-radius:10px;padding:8px 10px}
+.knob .hd{display:grid;gap:0}.knob .hd b{font-family:var(--f-display);font-size:15px}.knob .hd small{font-family:var(--f-mono);font-size:11px;color:var(--c);direction:ltr}
+.knob input{accent-color:var(--c)}
+.pm{display:grid;direction:ltr;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center}.pm button{height:36px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);font-family:var(--f-mono);font-size:18px}
+.pre{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.pre button{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:7px 4px;font-size:13px}
+.pre button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.next{border:1px solid var(--acc);background:var(--acc);color:var(--bg);border-radius:10px;padding:9px;font-size:15px;font-weight:600;font-family:var(--f-body)}
+.reset{border:1px solid var(--muted);background:transparent;color:var(--muted);border-radius:10px;padding:8px;font-size:14px}
+.hs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.hs button{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:6px;font-family:var(--f-mono);font-size:13px;direction:ltr}.hs button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.opts{grid-template-columns:1fr}#opts .opt{font-family:var(--f-body);direction:rtl}
+.m{height:auto;min-height:66px;padding-bottom:7px}table td{direction:rtl!important;unicode-bidi:isolate}.m .tg{line-height:1.5}
+.m.flash{box-shadow:0 0 0 2px var(--c),0 0 18px var(--c)}
+h1,h2{text-wrap:balance}p,li{text-wrap:pretty}
+#vWhy{white-space:pre-line}
+p .en{white-space:nowrap}p .en,li .en,h1 .en,h2 .en,small .en,.knob b .en{font-family:var(--f-body)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tabs button{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:8px 4px;font-family:var(--f-mono);font-size:13px;direction:ltr}.tabs button[aria-pressed="true"]{border-color:var(--acc);background:var(--acc);color:var(--bg);font-weight:600}
+.tabs button small{display:block;font-family:var(--f-body);font-size:11px;direction:rtl}
+#ch{width:100%;height:auto;display:block}
+.pane[hidden]{display:none}
+table td,table th{font-family:var(--f-body)}
+.verdict.ok{--st:#34D399}.verdict.warn{--st:#FBBF24}.verdict.bad{--st:#ef4444}.verdict{--st:#93A9C6}
+.hs button{min-height:36px}
+.hs.s4{grid-template-columns:repeat(4,1fr)}.hs button{padding:6px 2px}
+.calc{background:#0b1a30;border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:6px;font-size:13px;color:var(--ice)}.calc div{display:grid;gap:0}.calc .f{font-family:var(--f-mono);direction:ltr;text-align:left;font-size:13px;color:#fff;overflow-wrap:anywhere}
+.tw{max-height:300px;overflow:auto;border-radius:8px}#th th{font-family:var(--f-body)}#th td{font-family:var(--f-mono);direction:ltr!important}#th tr.new td{color:var(--amber)}
+.leg i{font-style:normal}.bars{display:grid;gap:10px}.bars .b{display:grid;gap:3px}.bars .b div{display:flex;justify-content:space-between;font-size:13.5px;color:var(--ice)}.bars .b u{display:block;height:18px;border-radius:9px;background:#152847;overflow:hidden}.bars .b u i{display:block;height:100%;border-radius:9px}
+#sc,#pr{width:100%;height:auto;display:block}.knob input:disabled{opacity:.4}.hs.big button{min-height:44px;font-size:15px}
+.cmp td:first-child{font-family:var(--f-body);text-align:right}.cmp td{font-size:13px;padding:7px 4px}
+#sc,#pr{width:100%;height:auto;display:block}.knob input:disabled{opacity:.4}.hs.big button{min-height:44px;font-size:15px}
+.cmp td:first-child{font-family:var(--f-body);text-align:right}.cmp td{font-size:13px;padding:7px 4px}
+#sc,#pr{width:100%;height:auto;display:block}.knob input:disabled{opacity:.4}.hs.big button{min-height:44px;font-size:15px}
+.cmp td:first-child{font-family:var(--f-body);text-align:right}.cmp td{font-size:13px;padding:7px 4px}
+#mp,#ch{width:100%;height:auto;display:block}#mp [data-b]:focus-visible{outline:2px solid #fff}
+</style>
+<div class="wrap" dir="rtl" lang="ar">
+  <a class="back" href="../">→ كل أيام السلسلة</a>
+  <header>
+    <div class="eyebrow"><b>DAY 29</b> · Power System Stability</div>
+    <h1>خلل في خط واحد<br>والمنطقة كلها انطفأت</h1>
+    <p>محطة <span class="en">115/13.8 kV</span> تغذي <span class="en">12</span> حيًا عبر <span class="en">4</span> خطوط، وعلى مسار كل حي ثلاثة قواطع: القريب، وقاطع الخط، والرئيسي.</p>
+    <p>توقّع: إذا حدث خلل في حي واحد، كم حيًا ينطفئ؟ ثم جرّب.</p>
+    <span class="ill">محاكاة · قيم توضيحية</span>
+  </header>
+  <div class="status" aria-live="polite">
+    <div class="verdict" id="verdict"><span class="dot"></span><b id="vWord">…</b><span id="vWhy">…</span></div>
+    <div class="meters">
+      <div class="m" id="ml" style="--c:#FBBF24"><small>الأحياء المضاءة</small><div class="v"><span id="mL">—</span><i>/ 12</i></div><div class="tg" id="mLs">—</div></div>
+      <div class="m" style="--c:#FB7185"><small>زمن إزالة الخلل</small><div class="v"><span id="mT">—</span><i>s</i></div><div class="tg">مع زمن فتح القاطع</div></div>
+      <div class="m" style="--c:#38BDF8"><small>تيار الخلل</small><div class="v"><span id="mI">—</span><i>A</i></div><div class="tg" id="mD">—</div></div>
+    </div>
+  </div>
+  <section class="card" aria-labelledby="h1s">
+    <h2 id="h1s">١. اختر الخلل، وراقب من يفصل</h2>
+    <svg viewBox="0 0 520 400" id="mp" role="group" aria-label="خريطة الأحياء والقواطع. المس أي حي لنقل الخلل إليه"></svg>
+    <button class="btn2 hot" type="button" id="bGo">▶ شغّل الخلل ببطء</button>
+    <div class="knob" style="--c:#FB7185"><div class="hd"><b>ضبط الحماية</b><small>Coordination</small></div><div class="hs big" id="sB"><button type="button" data-v="0">منسّقة</button><button type="button" data-v="1">غير منسّقة</button></div></div>
+    <div class="knob" style="--c:#FBBF24"><div class="hd"><b>مكان الخلل</b><small>Fault Location</small></div><div class="hs big" id="sL"><button type="button" data-v="lat">حي واحد</button><button type="button" data-v="fdr">أول الخط</button><button type="button" data-v="bus">قضيب المحطة</button></div></div>
+    <div class="knob" id="kS" style="--c:#38BDF8"><div class="hd"><b>القاطع القريب</b><small>Breaker</small></div><div class="hs big" id="sS"><button type="button" data-v="0">سليم</button><button type="button" data-v="1">لا يفتح</button></div></div>
+    <div class="knob" id="kD" style="--c:#93A9C6"><div class="hd"><b>بُعد الخلل عن المحطة <span class="en" id="hD"></span></b><small>distance</small></div><input type="range" id="rD" min="2.1" max="6" step="0.1" value="3.7" aria-label="بعد الخلل عن المحطة بالكيلومتر"></div>
+    <button class="reset" type="button" id="bRst">↺ قيم الفيديو</button>
+  </section>
+  <section class="card" aria-labelledby="h2s">
+    <h2 id="h2s">٢. سباق القواطع</h2>
+    <div class="bars" id="b2"></div>
+    <p id="rc"></p>
+  </section>
+  <section class="card" aria-labelledby="h3s">
+    <h2 id="h3s">٣. اضبط التنسيق بنفسك</h2>
+    <p>الهدف: فارق لا يقل عن <span class="en">0.30 s</span> بين كل قاطعين متتاليين (<span class="en">CTI</span>)، دون تأخير زائد.</p>
+    <svg viewBox="0 0 520 380" id="ch" role="img" aria-label="منحنيات زمن الفصل مع التيار للقواطع الثلاثة"></svg>
+    <div class="leg" style="direction:rtl;justify-content:flex-start;font-family:var(--f-body)"><span><b style="color:#38BDF8">━</b> القريب</span><span><b style="color:#FBBF24">━</b> قاطع الخط</span><span><b style="color:#C4B5FD">━</b> الرئيسي</span><span><b style="color:#fff">┅</b> تيار الخلل</span></div>
+    <div class="knob" style="--c:#FBBF24"><div class="hd"><b>مضاعف زمن قاطع الخط <span class="en" id="h1"></span></b><small>TMS</small></div><input type="range" id="r1" min="0.05" max="0.4" step="0.01" value="0.18" aria-label="مضاعف زمن قاطع الخط"></div>
+    <div class="knob" style="--c:#C4B5FD"><div class="hd"><b>مضاعف زمن الرئيسي <span class="en" id="h2"></span></b><small>TMS</small></div><input type="range" id="r2" min="0.05" max="0.5" step="0.01" value="0.23" aria-label="مضاعف زمن القاطع الرئيسي"></div>
+    <table class="cmp"><tbody id="tm"></tbody></table>
+    <p id="cs" class="ans" style="min-height:3.2em"></p>
+  </section>
+  <section class="card" aria-labelledby="h4s">
+    <h2 id="h4s">٤. مقارنة عند الخلل الذي اخترته</h2>
+    <table class="cmp"><tbody id="tb"></tbody></table>
+    <p>الفصل الفوري ليس خطأً بذاته. الخطأ أن يصل مداه إلى خلل يخص القواطع التي بعده.</p>
+  </section>
+  <section class="card" aria-labelledby="h5s">
+    <h2 id="h5s">٥. اختبار</h2>
+    <p>خلل على قضيب المحطة نفسه، والحماية منسّقة. كم حيًا يبقى مضاءً؟</p>
+    <div class="opts" id="opts"><button class="opt" type="button" data-o="A"><span class="en">11</span></button><button class="opt" type="button" data-o="B"><span class="en">9</span></button><button class="opt" type="button" data-o="C">لا شيء</button></div>
+    <p class="ans" id="ans">اختر إجابتك.</p>
+  </section>
+  <div class="note">
+    <p>النموذج هو نفسه في الفيديو، وهو توضيحي: محوّل <span class="en">50 MVA</span> بممانعة <span class="en">12%</span>، ومنحنى <span class="en">IEC Standard Inverse</span>، وزمن فتح القاطع <span class="en">0.08 s</span>. تيارات البدء: <span class="en">160 A</span> للقريب، و<span class="en">520 A</span> لقاطع الخط، و<span class="en">1500 A</span> للرئيسي. الضبط غير المنسّق: فصل فوري في الرئيسي فوق <span class="en">3500 A</span>. أُهملت أحمال الخطوط السليمة أثناء الخلل. لا تُستعمل هذه الأرقام في ضبط حماية حقيقية.</p>
+    <p>انطفاء المنطقة هنا محلي عند محطة واحدة، وليس انطفاءً شاملًا للشبكة (<span class="en">Blackout</span>).</p>
+    <p>اليوم ٢٩ من سلسلة «استقرار الشبكة في ٣٠ يوماً» · محور الاضطرابات (الأيام ٢٧–٣٠) · م. موسى العكش، مدرب متعاون · <a href="../" style="color:var(--acc)">كل الأيام</a></p>
+  </div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id),E=x=>`<span class="en" style="direction:ltr;unicode-bidi:isolate;display:inline-block">${x}</span>`,F='font-family="IBM Plex Mono"',CY='#38BDF8',AM='#FBBF24',VI='#C4B5FD',RED='#ef4444',HOT='#FB7185',OK='#34D399',GR='#93A9C6',DK='#33465f',WH='#E8F0FA';
+// same constants as source/model/coord29.py and pkgmodel.py
+const VPH=13800/Math.sqrt(3),Z0=13.8*13.8*(1/3000+.12/50),BRK=5/60,IS=[160,520,1500],BI=3500,BT=.05,NM=['القاطع القريب','قاطع الخط','القاطع الرئيسي'],CL=[CY,AM,VI],OUT=[1,3,12],LATKM=2;
+const ifl=km=>VPH/(Z0+.4*km),rt=(k,M,I)=>{const m=I/IS[k];return m<=1?Infinity:M*.14/(Math.pow(m,.02)-1)};
+function run(loc,km,bad,stuck,M1,M2){const I=ifl(loc=='bus'?0:km),T=[rt(0,.1,I),rt(1,M1,I),rt(2,M2,I)];if(loc!='lat')T[0]=Infinity;if(loc=='bus')T[1]=Infinity;if(bad&&I>=BI)T[2]=Math.min(T[2],BT);
+ const ok=[0,1,2].filter(i=>!(i==0&&stuck)),tw=Math.min(...ok.map(i=>T[i])),op=tw+BRK,trips=ok.filter(i=>T[i]<op||T[i]==tw),z=Math.max(...trips);return{I,T,trips,z,clear:op,lit:12-OUT[z]}}
+let loc='lat',km=3.7,kmF=1,bad=0,stuck=0,M1=.18,M2=.23,blk=5,an=0,play=null;
+const cur=()=>run(loc,loc=='fdr'?kmF:km,bad,stuck,M1,M2),f2=v=>v.toFixed(2);
+const tx=(x,y,s,c,z=17,a='middle')=>`<text x="${x}" y="${y}" fill="${c}" font-size="${z}" font-weight="600" ${F} text-anchor="${a}" paint-order="stroke" stroke="#0b1a30" stroke-width="4">${s}</text>`,ar=(x,y,s,c,z=18,a='middle')=>`<text x="${x}" y="${y}" fill="${c}" font-size="${z}" font-weight="600" direction="rtl" text-anchor="${a}" paint-order="stroke" stroke="#0b1a30" stroke-width="4">${s}</text>`;
+const cb=(x,y,z,open,c)=>`<rect x="${x-z/2}" y="${y-z/2}" width="${z}" height="${z}" rx="4" fill="${open?'#0b1a30':c}" stroke="${c}" stroke-width="3.5"/>${open?`<path d="M${x-z*.26} ${y-z*.26}l${z*.52} ${z*.52}m0 ${-z*.52}l${-z*.52} ${z*.52}" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>`:''}`;
+const RY=[160,238,316];
+// t: elapsed time in the slow run, null = final state
+function draw(r,t){const done=t==null||t>=r.clear,o=i=>done&&r.trips.includes(i),mo=o(2),ff=Math.floor(blk/3),fr=blk%3,flt=!done,hurt=loc=='lat',w=(on,h)=>h?RED:on?AM:DK,lv=!mo;let s=`<rect width="520" height="400" fill="#0b1a30" rx="10"/>`;
+ const path=[2,1,0].filter(i=>loc=='lat'||loc=='fdr'&&i>0||i==2),bh=flt;
+ s+=`<path d="M260 6V26M260 52V92" stroke="${flt?RED:AM}" stroke-width="5"/><circle cx="260" cy="30" r="13" fill="#0b1a30" stroke="${WH}" stroke-width="3"/><circle cx="260" cy="46" r="13" fill="none" stroke="${WH}" stroke-width="3"/>`+ar(232,34,'محطة التحويل',WH,17,'start')+`<path d="M16 100H504" stroke="${w(lv)}" stroke-width="7" stroke-linecap="round"/>`;
+ for(let i=0;i<4;i++){const x=22+i*127,me=i==ff&&loc!='bus',on=lv&&!(me&&o(1)),bk=me&&o(1);s+=`<path d="M${x} 100V${RY[2]+30}" stroke="${w(on)}" stroke-width="4.5"/>`;if(bk)s+=`<path d="M${x} 100V118" stroke="${w(lv)}" stroke-width="4.5"/>`;
+  for(let k=0;k<3;k++){const id=i*3+k,y=RY[k]+30,sel=id==blk&&loc=='lat',dead=!on||sel;s+=`<path d="M${x} ${y}H${x+40}" stroke="${w(on&&!(sel&&o(0)))}" stroke-width="4"/>`+(sel?'':cb(x+20,y,13,0,on?OK:DK));
+   s+=`<g data-b="${id}" role="button" tabindex="0" aria-label="الحي ${id+1}${dead?'، منطفئ':'، مضاء'}" style="cursor:pointer"><rect x="${x+34}" y="${y-36}" width="74" height="72" fill="transparent"/>`+[[40,54,34],[76,40,28]].map(([dx,h,bw],q)=>{let g=`<rect x="${x+dx}" y="${y+30-h}" width="${bw}" height="${h}" rx="3" fill="${dead?'#0a1120':'#24406a'}" stroke="${sel?RED:dead?'#26364c':'#4a6a98'}" stroke-width="${sel?2.5:1.5}"/>`;for(let a=0;a<(h>50?4:3);a++)for(let b=0;b<2;b++)g+=`<rect x="${x+dx+5+b*(bw/2-1)}" y="${y+36-h+a*12}" width="${bw/2-7}" height="7" fill="${dead?'#17233a':(id+a*3+b*2+q)%6?'#FCD34D':'#3b4256'}"/>`;return g}).join('')+'</g>'}}
+ const x=22+ff*127,y=RY[fr]+30,P={lat:[[260,60],[260,100],[x,100],[x,y],[x+56,y]],fdr:[[260,60],[260,100],[x,100],[x,150]],bus:[[260,60],[260,100],[330,100]]}[loc],e=P[P.length-1];
+ if(flt)s+=`<path d="M${P.map(p=>p.join(' ')).join('L')}" fill="none" stroke="${RED}" stroke-width="7" stroke-linejoin="round" stroke-dasharray="16 7" stroke-dashoffset="${-(t||0)*400}"/>`;
+ const cc=(i,on)=>o(i)?HOT:flt&&path.includes(i)?RED:on?OK:DK;s+=cb(260,78,25,mo,cc(2,1));for(let i=0;i<4;i++)s+=cb(22+i*127,126,22,i==ff&&loc!='bus'&&o(1),i==ff&&loc!='bus'?cc(1,lv):lv?OK:DK);
+ if(loc=='lat')s+=cb(x+20,y,20,o(0),stuck?AM:cc(0,lv&&!o(1)));
+ s+=`<circle cx="${e[0]}" cy="${e[1]}" r="17" fill="${RED}" opacity=".45"/><path transform="translate(${e[0]} ${e[1]}) scale(.6)" d="M7 -34l-26 37h16l-7 32l28 -41h-17z" fill="#fff" stroke="${RED}" stroke-width="4" stroke-linejoin="round"/>`;
+ if(t!=null)s+=`<rect x="380" y="8" width="126" height="38" rx="9" fill="#0F2038" stroke="${done?OK:RED}" stroke-width="2.5"/>`+tx(443,35,f2(Math.min(t,r.clear))+' s','#fff',22);
+ const a=document.activeElement,fb=a&&a.dataset?a.dataset.b:null;$('mp').innerHTML=s;if(fb!=null&&a.closest){const q=$('mp').querySelector(`[data-b="${fb}"]`);q&&q.focus({preventScroll:true})}}
+function race(r,t){const mx=Math.max(.7,...r.T.filter(isFinite)),el=t==null?r.clear:Math.min(t,r.clear);$('b2').innerHTML=[0,1,2].map(i=>{const T=r.T[i],no=!isFinite(T),st=i==0&&stuck&&!no,tr=r.trips.includes(i)&&el>=T,c=tr?HOT:st?AM:'#5b7393';return `<div class="b"><div><span>${NM[i]}${tr?' · فصل':st?' · لم يفتح':''}</span>${no?'<span>لا يرى الخلل</span>':E(f2(T)+' s')}</div><u><i style="width:${no?0:Math.min(100,Math.min(el,T)/mx*100)}%;background:${c}"></i></u></div>`}).join('');
+ $('rc').innerHTML=r.trips.length>1?'فصل أكثر من قاطع، لأن الفارق بينهما أقصر من زمن فتح القاطع '+E('0.08 s')+'.':`فصل ${NM[r.z]} بعد ${E(f2(r.T[r.z])+' s')}، ثم احتاج ${E('0.08 s')} ليفتح.`}
+const X=I=>66+434*Math.log10(I/200)/Math.log10(80),Y=t=>334-300*(Math.log10(Math.max(.03,Math.min(9,t)))+1.55)/2.5;
+function chart(r){let s=`<rect width="520" height="380" fill="#0b1a30" rx="10"/>`;for(const t of[.1,1])s+=`<path d="M66 ${Y(t)}H500" stroke="#1F3A5f" stroke-dasharray="4 4"/>`+tx(60,Y(t)+6,t+' s',GR,16,'end');for(const I of[1000,10000])s+=`<path d="M${X(I)} 34V334" stroke="#1F3A5f" stroke-dasharray="4 4"/>`+tx(X(I),356,I/1000+' kA',GR,16);s+=`<path d="M66 30V334H504" stroke="${GR}" stroke-width="2" fill="none"/>`+ar(10,22,'زمن الفصل',WH,16,'end')+ar(500,376,'تيار الخلل',WH,16,'start');
+ [.1,M1,M2].forEach((M,k)=>{let d='',jump=false;for(let i=0;i<=120;i++){const I=200*Math.pow(80,i/120);let t=rt(k,M,I);if(k==2&&bad&&I>=BI){if(!jump){jump=true;if(d)d+=`L${X(BI).toFixed(1)} ${Y(rt(2,M,BI)).toFixed(1)}L${X(BI).toFixed(1)} ${Y(BT).toFixed(1)}`}t=Math.min(t,BT)}if(t>9)continue;d+=(d?'L':'M')+X(I).toFixed(1)+' '+Y(t).toFixed(1)}s+=`<path d="${d}" fill="none" stroke="${k==2&&bad?RED:CL[k]}" stroke-width="4"/>`});
+ s+=`<path d="M${X(r.I)} 34V334" stroke="#fff" stroke-width="2" stroke-dasharray="7 6"/>`;r.T.forEach((t,k)=>{if(isFinite(t))s+=`<circle cx="${X(r.I)}" cy="${Y(t)}" r="7" fill="${r.trips.includes(k)?HOT:CL[k]}" stroke="#fff" stroke-width="2.5"/>`});$('ch').innerHTML=s}
+const mg=()=>{const a=ifl(LATKM),b=ifl(0),q=rt(2,M2,b);return[rt(1,M1,a)-rt(0,.1,a),(bad?Math.min(q,BT):q)-rt(1,M1,b)]};
+function margins(){const m=mg(),c=v=>v>=.3?OK:v>=BRK?AM:'#ff7b7b',w=v=>v>=.3?'كافٍ':v>=0?'أقل من المطلوب':'ترتيب معكوس';$('tm').innerHTML=`<tr><td>الفارق عند أقصى تيار</td><td colspan="2">CTI</td></tr>`+[['القريب ثم قاطع الخط',m[0]],['قاطع الخط ثم الرئيسي',m[1]]].map(([n,v])=>`<tr><td>${n}</td><td>${E((v<0?'−':'')+(v<.3&&v>.295?'0.29':f2(Math.abs(v)))+' s')}</td><td style="color:${c(v)}">${w(v)}</td></tr>`).join('');
+ const g=m[0]>=.3&&m[1]>=.3,best=g&&M1<.185&&M2<.235;$('cs').innerHTML=bad?'أزل الفصل الفوري أولًا: اختر «منسّقة» في القسم ١.':best?'✔ ممتاز. أسرع ضبط يحقق الفارق المطلوب، وهو ضبط الفيديو.':g?'✔ منسّق، لكن يمكن أن يكون أسرع. كلما طال الزمن زاد أثر تيار الخلل على المعدات.':'✘ غير منسّق. ارفع مضاعف القاطع الأبعد حتى يكفي الفارق.'}
+function table(){const k=loc=='fdr'?kmF:km,r=(n,b,s)=>{const q=run(loc,k,b,s,M1,M2);return `<tr><td>${n}</td><td>${E(q.lit+' / 12')}</td><td>${E(f2(q.clear)+' s')}</td></tr>`};$('tb').innerHTML='<tr><td>الحالة</td><td style="font-family:var(--f-body)">مضاءة</td><td style="font-family:var(--f-body)">الإزالة</td></tr>'+r('حماية منسّقة',0,0)+r('حماية غير منسّقة',1,0)+(loc=='lat'?r('منسّقة، والقريب لا يفتح',0,1):'')}
+function verdict(r){const need=loc=='bus'?2:loc=='fdr'?1:stuck?1:0,say=(c,w,y)=>{$('verdict').className='verdict '+c;$('vWord').textContent=w;$('vWhy').innerHTML=y};
+ if(r.z>need)say('bad',r.z==2?'انطفأت المنطقة':'انطفأ خط كامل',`كان يكفي أن يفصل ${NM[need]}.`);
+ else if(need==2)say('warn','انطفأت المنطقة','الخلل على القضيب نفسه، ولا قاطع أقرب من الرئيسي.');
+ else if(stuck&&loc=='lat')say('ok','عمل الاحتياط','القريب لم يفتح، ففصل قاطع الخط بدلًا منه.');
+ else say('ok','عُزل الخلل',need?'فصل قاطع الخط وحده، وبقيت الخطوط الأخرى.':'فصل القريب وحده، وبقي '+E('11')+' حيًا مضاءً.'+(bad?' التيار أقل من مدى الفصل الفوري.':''))}
+function nums(r,t){const d=t==null||t>=r.clear;$('mL').textContent=d?r.lit:loc=='lat'?11:12;$('mLs').textContent=d?(r.lit?'بعد العزل':'انطفأ الجميع'):'الخلل قائم';$('mT').textContent=f2(t==null?r.clear:Math.min(t,r.clear));$('mI').textContent=Math.round(r.I);$('mD').innerHTML=loc=='bus'?'عند القضيب':'على بُعد '+E((loc=='fdr'?kmF:km).toFixed(1)+' km')}
+const press=()=>{for(const [id,v] of[['sB',bad],['sL',loc],['sS',stuck]])document.querySelectorAll(`#${id} button`).forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==v))};
+function upd(){cancelAnimationFrame(an);play=null;$('bGo').textContent='▶ شغّل الخلل ببطء';const r=cur();press();const f=loc=='fdr';$('kS').style.opacity=loc=='lat'?1:.45;document.querySelectorAll('#sS button').forEach(b=>b.disabled=loc!='lat');$('rD').disabled=loc=='bus';$('kD').style.opacity=loc=='bus'?.45:1;$('rD').min=f?.2:2.1;$('rD').max=f?2:6;$('rD').value=f?kmF:km;$('hD').textContent=loc=='bus'?'0 km':(f?kmF:km).toFixed(1)+' km';$('h1').textContent=f2(M1);$('h2').textContent=f2(M2);
+ draw(r);race(r);chart(r);margins();table();verdict(r);nums(r)}
+$('bGo').onclick=()=>{cancelAnimationFrame(an);const r=cur(),t0=performance.now(),sp=(window.__simSpeed||1)*r.clear/Math.min(5,Math.max(2.2,r.clear*7));$('bGo').textContent='↻ أعد التشغيل';const w=$('verdict');w.className='verdict bad';$('vWord').textContent='تيار خلل';$('vWhy').textContent='الزمن مبطّأ. من يفصل أولًا؟';
+ const fr=n=>{const t=Math.max(0,(n-t0)/1000)*sp;draw(r,t);race(r,t);nums(r,t);if(t<r.clear)an=requestAnimationFrame(fr);else verdict(r)};an=requestAnimationFrame(fr)};
+const seg=(id,f)=>$(id).onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled){f(b.dataset.v);upd()}};
+seg('sB',v=>bad=+v);seg('sL',v=>loc=v);seg('sS',v=>stuck=+v);
+$('rD').oninput=e=>{const v=+e.target.value;if(loc=='fdr')kmF=v;else km=v;upd()};$('r1').oninput=e=>{M1=+e.target.value;upd()};$('r2').oninput=e=>{M2=+e.target.value;upd()};
+const tap=e=>{const g=e.target.closest('[data-b]');if(!g)return;blk=+g.dataset.b;if(loc=='bus')loc='lat';upd()};$('mp').onclick=tap;$('mp').onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();tap(e)}};
+$('bRst').onclick=()=>{loc='lat';km=3.7;kmF=1;bad=1;stuck=0;M1=.18;M2=.23;blk=5;$('r1').value=M1;$('r2').value=M2;upd()};
+$('opts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;$('ans').innerHTML=(b.dataset.o=='C'?'✔ صحيح.':'✘ ليس هذا.')+' القضيب يغذي الخطوط الأربعة، ولا قاطع أقرب إلى الخلل من الرئيسي، ففصله هنا هو التصرف الصحيح. التنسيق يقلل عدد المتأثرين، ولا يلغي الانقطاع. جرّبها: اختر «قضيب المحطة».'};
+window.__sim={run};$('bRst').onclick();
+})();
+</script>
+</body></html>
