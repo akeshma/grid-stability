@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>إعادة التشغيل من الصفر · Black Start · محاكاة</title>
+<meta name="description" content="شغّل المعدات بالترتيب، ثم أعد الأحياء كتلة بعد كتلة، وراقب التردد. اليوم ٣٠ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<link rel="canonical" href="https://akeshma.github.io/grid-stability/day-30/">
+<meta name="theme-color" content="#0A1628">
+<meta property="og:type" content="website"><meta property="og:site_name" content="استقرار الشبكة · ٣٠ يوماً"><meta property="og:locale" content="ar_SA">
+<meta property="og:title" content="انطفأت الشبكة كلها، فكيف تعيدها من الصفر؟">
+<meta property="og:description" content="ابدأ من البطارية، وأعد الأحياء العشرة دون أن تنفصل الوحدة. اليوم ٣٠ من ٣٠. قيم توضيحية لأغراض تعليمية.">
+<meta property="og:url" content="https://akeshma.github.io/grid-stability/day-30/"><meta property="og:image" content="https://akeshma.github.io/grid-stability/day-30/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="انطفأت الشبكة كلها، فكيف تعيدها من الصفر؟"><meta name="twitter:description" content="ابدأ من البطارية، وأعد الأحياء العشرة. اليوم ٣٠ من ٣٠."><meta name="twitter:image" content="https://akeshma.github.io/grid-stability/day-30/og.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
+</head>
+<body>
+<style>
+/* Day 05–13 sim shell (sim.css) + Day28 body. Series accent (Disturbances, Days 27–30) = coral. */
+:root{--bg:#0A1628;--panel:#0F2038;--panel-2:#132a49;--line:#1F3A5f;--fg:#E8F0FA;--muted:#93A9C6;--white:#FFFFFF;
+--cyan:#22D3EE;--green:#34D399;--amber:#FBBF24;--coral:#FB7185;--ice:#C7D7EE;
+--f-display:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;--f-body:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.65;
+background-image:linear-gradient(rgba(34,211,238,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.045) 1px,transparent 1px);background-size:54px 54px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:560px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));display:grid;gap:16px}
+.back{color:var(--cyan);text-decoration:none;font-size:14px;justify-self:start}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;color:var(--muted);direction:ltr;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eyebrow b{color:var(--cyan)}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.3;text-wrap:balance}
+h1{font-size:26px;font-weight:700}
+h2{font-size:16px;font-weight:600;color:var(--ice)}
+header{display:grid;gap:6px}header p{margin:0;color:var(--muted);font-size:14px}
+.ill{color:var(--amber);font-size:12px;border:1px solid rgba(251,191,36,.55);border-radius:6px;padding:1px 8px;justify-self:start}
+.en{font-family:var(--f-mono);direction:ltr;unicode-bidi:isolate}
+.status{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:8px;display:grid;gap:8px;border-bottom:1px solid var(--line);overflow-anchor:none}
+.verdict{display:flex;align-items:center;gap:10px;height:62px;overflow:hidden;padding:9px 12px;border:1px solid var(--line);border-inline-start:4px solid var(--st,var(--green));border-radius:10px;background:var(--panel)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--st,var(--green));box-shadow:0 0 0 4px color-mix(in srgb,var(--st,var(--green)) 22%,transparent)}
+.verdict b{font-family:var(--f-display);font-size:17px;white-space:nowrap;color:var(--st,var(--green));min-width:96px;flex:none}
+.verdict span#vWhy{font-size:13px;color:var(--ice);min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.45}
+.meters{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.m{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c,var(--cyan));border-radius:10px;padding:6px 9px;min-width:0;height:66px}
+.m small{display:block;font-size:12px;color:var(--muted);line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m .v{font-family:var(--f-mono);font-size:19px;font-weight:600;direction:ltr;text-align:right;color:var(--white);font-variant-numeric:tabular-nums;white-space:nowrap}
+.m .v i{font-style:normal;font-size:12px;color:var(--muted);margin-left:3px}
+.m .tg{font-size:10px;color:var(--amber);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px;min-width:0}
+.card p{margin:0;font-size:13.5px;color:var(--muted)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:14px;padding:5px 6px;font-size:13.5px;flex:1 1 0;min-width:0;text-align:center;font-family:var(--f-mono);direction:ltr}
+.chip[aria-pressed="true"]{background:var(--cyan);border-color:var(--cyan);color:var(--bg)}
+.spd{display:flex;gap:6px;justify-content:flex-start;direction:ltr}
+.spd button{border:1px solid var(--line);background:var(--panel-2);color:var(--muted);border-radius:8px;padding:2px 10px;font-family:var(--f-mono);font-size:13px}
+.spd button[aria-pressed="true"]{border-color:var(--amber);color:var(--amber)}
+svg{display:block;width:100%;height:auto;direction:ltr}
+svg text{font-family:var(--f-body)}
+svg .m2{font-family:var(--f-mono)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn2{border:1px solid var(--green);background:transparent;color:var(--green);border-radius:10px;padding:8px;font-size:14px}
+.btn2.solid{background:var(--green);color:var(--bg);font-weight:600}
+.btn2.hot{border-color:var(--coral);color:var(--coral);background:color-mix(in srgb,var(--coral) 14%,var(--panel-2));font-weight:600}
+.ctl{display:grid;gap:4px}
+.ctl label{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.ctl label output{font-family:var(--f-mono);color:var(--white);direction:ltr}
+input[type=range]{direction:ltr;width:100%;accent-color:var(--amber);height:28px;margin:0}
+.rng{display:flex;justify-content:space-between;direction:ltr;font-family:var(--f-mono);font-size:11px;color:var(--muted);margin-top:-4px}
+.formula{font-family:var(--f-mono);direction:ltr;text-align:center;background:#0b1a30;border-radius:10px;padding:8px;color:var(--ice);font-size:12.5px;line-height:1.7}
+.formula b{color:var(--cyan);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}
+th{color:var(--muted);font-weight:500;font-size:12.5px}
+td{font-family:var(--f-mono);direction:ltr;font-variant-numeric:tabular-nums}
+tr.on td{color:var(--cyan)}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.opt{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:8px 4px;font-family:var(--f-mono);font-size:14px;direction:ltr}
+.opt.ok{border-color:var(--green);color:var(--green)}
+.opt.no{border-color:var(--amber);color:var(--amber)}
+.ans{font-size:14px;color:var(--ice);min-height:4.8em;margin:0}
+.ans b{color:var(--green)}
+.lg{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.lg i{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-inline-end:5px}
+.note{font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;display:grid;gap:6px}
+.note p{margin:0}
+@media (max-width:380px){.m .v{font-size:16px}}
+.hl{box-shadow:0 0 0 3px var(--amber),0 0 24px rgba(251,191,36,.6)!important;border-radius:10px}
+:root{--acc:#FB7185}
+h1{padding-top:.18em}
+.eyebrow b{color:var(--acc)}.back{color:var(--acc)}
+.meters{grid-template-columns:repeat(3,1fr)}
+.trip{border:1px solid #ef4444;background:#ef4444;color:#fff;width:100%;border-radius:10px;padding:10px;font-size:16px;font-weight:700;font-family:var(--f-body)}
+.ek{height:14px;border-radius:7px;background:#152847;overflow:hidden}.ek i{display:block;height:100%;background:var(--c)}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-family:var(--f-mono);direction:ltr;justify-content:flex-end}.leg b{font-weight:600}
+.sr{display:grid;direction:ltr;grid-template-columns:1fr 1fr;gap:8px}.sr button{height:40px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);font-family:var(--f-mono);font-size:15px}
+.knob{display:grid;gap:6px;background:#0b1a30;border:1px solid var(--line);border-inline-start:4px solid var(--c);border-radius:10px;padding:8px 10px}
+.knob .hd{display:grid;gap:0}.knob .hd b{font-family:var(--f-display);font-size:15px}.knob .hd small{font-family:var(--f-mono);font-size:11px;color:var(--c);direction:ltr}
+.knob input{accent-color:var(--c)}
+.pm{display:grid;direction:ltr;grid-template-columns:44px 1fr 44px;gap:8px;align-items:center}.pm button{height:36px;border-radius:9px;border:1px solid var(--line);background:var(--panel-2);color:var(--fg);font-family:var(--f-mono);font-size:18px}
+.pre{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}.pre button{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:7px 4px;font-size:13px}
+.pre button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.next{border:1px solid var(--acc);background:var(--acc);color:var(--bg);border-radius:10px;padding:9px;font-size:15px;font-weight:600;font-family:var(--f-body)}
+.reset{border:1px solid var(--muted);background:transparent;color:var(--muted);border-radius:10px;padding:8px;font-size:14px}
+.hs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.hs button{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:6px;font-family:var(--f-mono);font-size:13px;direction:ltr}.hs button[aria-pressed="true"]{border-color:var(--acc);color:var(--acc)}
+.opts{grid-template-columns:1fr}#opts .opt{font-family:var(--f-body);direction:rtl}
+.m{height:auto;min-height:66px;padding-bottom:7px}table td{direction:rtl!important;unicode-bidi:isolate}.m .tg{line-height:1.5}
+.m.flash{box-shadow:0 0 0 2px var(--c),0 0 18px var(--c)}
+h1,h2{text-wrap:balance}p,li{text-wrap:pretty}
+#vWhy{white-space:pre-line}
+p .en{white-space:nowrap}p .en,li .en,h1 .en,h2 .en,small .en,.knob b .en{font-family:var(--f-body)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.tabs button{border:1px solid var(--line);background:var(--panel-2);color:var(--fg);border-radius:10px;padding:8px 4px;font-family:var(--f-mono);font-size:13px;direction:ltr}.tabs button[aria-pressed="true"]{border-color:var(--acc);background:var(--acc);color:var(--bg);font-weight:600}
+.tabs button small{display:block;font-family:var(--f-body);font-size:11px;direction:rtl}
+#ch{width:100%;height:auto;display:block}
+.pane[hidden]{display:none}
+table td,table th{font-family:var(--f-body)}
+.verdict.ok{--st:#34D399}.verdict.warn{--st:#FBBF24}.verdict.bad{--st:#ef4444}.verdict{--st:#93A9C6}
+.hs button{min-height:36px}
+.hs.s4{grid-template-columns:repeat(4,1fr)}.hs button{padding:6px 2px}
+.calc{background:#0b1a30;border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:grid;gap:6px;font-size:13px;color:var(--ice)}.calc div{display:grid;gap:0}.calc .f{font-family:var(--f-mono);direction:ltr;text-align:left;font-size:13px;color:#fff;overflow-wrap:anywhere}
+.tw{max-height:300px;overflow:auto;border-radius:8px}#th th{font-family:var(--f-body)}#th td{font-family:var(--f-mono);direction:ltr!important}#th tr.new td{color:var(--amber)}
+.leg i{font-style:normal}.bars{display:grid;gap:10px}.bars .b{display:grid;gap:3px}.bars .b div{display:flex;justify-content:space-between;font-size:13.5px;color:var(--ice)}.bars .b u{display:block;height:18px;border-radius:9px;background:#152847;overflow:hidden}.bars .b u i{display:block;height:100%;border-radius:9px}
+#sc,#pr{width:100%;height:auto;display:block}.knob input:disabled{opacity:.4}.hs.big button{min-height:44px;font-size:15px}
+.cmp td:first-child{font-family:var(--f-body);text-align:right}.cmp td{font-size:13px;padding:7px 4px}
+#sc,#pr{width:100%;height:auto;display:block}.knob input:disabled{opacity:.4}.hs.big button{min-height:44px;font-size:15px}
+.cmp td:first-child{font-family:var(--f-body);text-align:right}.cmp td{font-size:13px;padding:7px 4px}
+#sc,#pr{width:100%;height:auto;display:block}.knob input:disabled{opacity:.4}.hs.big button{min-height:44px;font-size:15px}
+.cmp td:first-child{font-family:var(--f-body);text-align:right}.cmp td{font-size:13px;padding:7px 4px}
+#mp,#ch{width:100%;height:auto;display:block}#mp [data-b]:focus-visible{outline:2px solid #fff}
+#mp,#ch{width:100%;height:auto;display:block}
+#sq button,#sN button{font-family:var(--f-body)!important;direction:rtl!important}
+#sq{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}
+</style>
+<div class="wrap" dir="rtl" lang="ar">
+  <a class="back" href="../">→ كل أيام السلسلة</a>
+  <header>
+    <div class="eyebrow"><b>DAY 30</b> · Power System Stability</div>
+    <h1>انطفأت الشبكة كلها<br>فكيف تعيدها من الصفر؟</h1>
+    <p>محطة التوليد نفسها بلا كهرباء، والمدينة كلها مظلمة: <span class="en">10</span> أحياء. شغّل المعدات بالترتيب، ثم أعد الأحياء كتلة بعد كتلة.</p>
+    <p>التحدي: أضئ الأحياء العشرة دون أن تنفصل الوحدة.</p>
+    <span class="ill">محاكاة · قيم توضيحية</span>
+  </header>
+  <div class="status" aria-live="polite">
+    <div class="verdict" id="verdict"><span class="dot"></span><b id="vWord">…</b><span id="vWhy">…</span></div>
+    <div class="meters">
+      <div class="m" style="--c:#FBBF24"><small>الأحياء المضاءة</small><div class="v"><span id="mL">0</span><i>/ 10</i></div><div class="tg" id="mLs">—</div></div>
+      <div class="m" style="--c:#34D399"><small>التردد</small><div class="v"><span id="mF">—</span><i>Hz</i></div><div class="tg" id="mFs">—</div></div>
+      <div class="m" style="--c:#38BDF8"><small>السحب من التوليد</small><div class="v"><span id="mP">0</span><i id="mS">/ 0 MW</i></div><div class="tg" id="mT">—</div></div>
+    </div>
+  </div>
+  <section class="card" aria-labelledby="h1s">
+    <h2 id="h1s">١. من يعمل أولًا؟</h2>
+    <svg viewBox="0 0 520 330" id="mp" role="img" aria-label="المدينة والمحطتان ومعدات بدء التشغيل"></svg>
+    <p>اضغط المعدات بالترتيب الصحيح.</p>
+    <div class="hs big" id="sq"><button type="button" data-k="2">الوحدة الغازية</button><button type="button" data-k="0">البطارية</button><button type="button" data-k="3">المحوّل والخط</button><button type="button" data-k="1">الديزل</button></div>
+    <p class="ans" id="sm" style="min-height:3.4em">ما أول جهاز يعمل دون شبكة؟</p>
+    <button class="reset" type="button" id="bSk">تخطَّ إلى إعادة الأحياء</button>
+  </section>
+  <section class="card" id="c2" aria-labelledby="h2s">
+    <h2 id="h2s">٢. أعد الأحياء كتلة بعد كتلة</h2>
+    <svg viewBox="0 0 520 260" id="ch" role="img" aria-label="منحنى التردد بعد كل خطوة"></svg>
+    <div class="knob" style="--c:#FBBF24"><div class="hd"><b>حجم الكتلة</b><small>Load Block</small></div><div class="hs big" id="sN"><button type="button" data-v="1">حي</button><button type="button" data-v="2">حيّان</button><button type="button" data-v="3">3 أحياء</button><button type="button" data-v="5">5 أحياء</button><button type="button" data-v="10">الكل</button></div></div>
+    <button class="btn2 hot" type="button" id="bGo">أغلق القاطع</button>
+    <div class="row2"><button class="btn2" type="button" id="bW">انتظر 15 دقيقة</button><button class="btn2" type="button" id="bP">شغّل المحطة الثانية</button></div>
+    <p class="ans" id="lg" style="min-height:3.4em"></p>
+    <button class="reset" type="button" id="bRst">↺ ابدأ من الظلام</button>
+  </section>
+  <section class="card" aria-labelledby="h3s">
+    <h2 id="h3s">٣. لماذا تهم الكتلة الأولى؟</h2>
+    <p>بعد انقطاع طويل تعمل المكيفات والثلاجات معًا، فيسحب الحي أكثر من المعتاد (<span class="en">Cold Load Pickup</span>)، ثم ينخفض سحبه تدريجيًا.</p>
+    <div class="knob" style="--c:#FB7185"><div class="hd"><b>سحب الحي بعد الانقطاع <span class="en" id="hC"></span></b><small>MW</small></div><input type="range" id="rC" min="1" max="3" step="0.1" value="2" aria-label="نسبة السحب بعد الانقطاع إلى المعتاد"></div>
+    <table class="cmp"><tbody id="tb"></tbody></table>
+    <p>الجدول لوحدة واحدة <span class="en">120 MW</span> تعمل وحدها، والكتلة أول ما يعود. حد الفصل <span class="en">57.50 Hz</span>.</p>
+  </section>
+  <section class="card" aria-labelledby="h4s">
+    <h2 id="h4s">٤. اختبار</h2>
+    <p>وحدة <span class="en">120 MW</span> وحدها، وكل حي يسحب <span class="en">12 MW</span> بعد الانقطاع. ما أكبر كتلة أولى لا تفصل الوحدة في هذا النموذج؟</p>
+    <div class="opts" id="opts"><button class="opt" type="button" data-o="A"><span class="en">2</span></button><button class="opt" type="button" data-o="B"><span class="en">4</span></button><button class="opt" type="button" data-o="C"><span class="en">8</span></button></div>
+    <p class="ans" id="ans">اختر إجابتك.</p>
+  </section>
+  <div class="note">
+    <p>النموذج هو نفسه في الفيديو، وهو توضيحي ومبسّط: وحدة غازية <span class="en">120 MW</span> معزولة، و<span class="en">H = 5 s</span>، وانحدار <span class="en">5%</span>، وقدرة أحمال ثابتة، وفصل عند أقل من <span class="en">57.50 Hz</span> لمدة <span class="en">0.1 s</span>. الحي <span class="en">6 MW</span> في الوضع المعتاد. المحطة الثانية <span class="en">200 MW</span> وتحتاج <span class="en">20 MW</span> لتبدأ، وافترضنا أنها تنضم بعد ساعتين.</p>
+    <p>أُهمل ارتفاع الجهد عند كهربة الخطوط الخفيفة، وهو قيد مهم في الواقع. لا تُستعمل هذه الأرقام في خطة استعادة حقيقية.</p>
+    <p>اليوم ٣٠ من سلسلة «استقرار الشبكة في ٣٠ يوماً» · محور الاضطرابات (الأيام ٢٧–٣٠) · م. موسى العكش، مدرب متعاون · <a href="../" style="color:var(--acc)">كل الأيام</a></p>
+  </div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id),E=x=>`<span class="en" style="direction:ltr;unicode-bidi:isolate;display:inline-block">${x}</span>`,F='font-family="IBM Plex Mono"',AM='#FBBF24',RED='#ef4444',HOT='#FB7185',OK='#34D399',GR='#93A9C6',DK='#33465f',WH='#E8F0FA',BG='#0b1a30';
+// same island model as source/model/pkgmodel.py and the video (blackstart30.py)
+const H=5,R=.05,TV=.3,TT=.8,KI=.02,FT=57.5,DLY=.1,MW=6,TAU=15,SA=120,SB=200,AUX=20;
+function run(P0,dP,S,T=30,dt=.002){let f=0,pe=(P0+dP)/S,ig=P0/S,v=ig,pm=ig,nad=60,tn=0,b=null;const h=[];const c=x=>Math.max(0,Math.min(1,x));
+ for(let i=0,n=Math.round(T/dt);i<n;i++){const t=i*dt;ig=c(ig-f*KI/R*dt*5);v+=(c(-f/R+ig)-v)/TV*dt;pm+=(v-pm)/TT*dt;f+=(pm-pe)/(2*H)*dt;const F=60*(1+f);if(i%20==0)h.push(F);if(F<nad){nad=F;tn=t}
+  if(F<FT){if(b==null)b=t;if(t-b>=DLY){h.push(F);return{trip:1,nadir:F,t,h}}}else b=null}return{trip:0,nadir:nad,t:tn,h}}
+let st=0,D=[],clk=0,b2=0,N=1,cold=2,trips=0,busy=0,an=0,tr=[],last=null,dark=1;
+const NM=['البطارية','الديزل','الوحدة الغازية','المحوّل والخط'],OKM=['البطارية تشغّل أجهزة التحكم، وتبدأ الديزل '+E('125 V DC')+'.','الديزل '+E('6.0 MW')+' يغذي المضخات والمراوح ومحرّك البدء.','الوحدة وصلت إلى '+E('3600 rpm')+' و'+E('13.80 kV')+'، وأُغلق قاطعها على شبكة مظلمة.','وصل الجهد '+E('115.00 kV')+' إلى الخط. الآن أعد الأحياء في القسم ٢.'],
+ WHY=['','الديزل يحتاج من يدير محرّكه ويشغّل تحكمه. ابدأ بمصدر جاهز دائمًا.','الوحدة الغازية تحتاج مضخات الزيت ومحرّك البدء أولًا، وهي بلا كهرباء.','لا جهد يصل إلى المحوّل والخط قبل أن تعمل الوحدة الغازية.'];
+const dl=(d,c=clk)=>MW*(1+(cold-1)*Math.exp(-(c-d)/TAU)),load=()=>D.reduce((a,d)=>a+dl(d),0),cap=()=>st<3?0:SA+(b2?SB:0),f1=v=>v.toFixed(1),f2=v=>v.toFixed(2);
+const ar=(x,y,s,c,z=16,a='middle')=>`<text x="${x}" y="${y}" fill="${c}" font-size="${z}" font-weight="600" direction="rtl" text-anchor="${a}">${s}</text>`,tx=(x,y,s,c,z=16,a='middle')=>`<text x="${x}" y="${y}" fill="${c}" font-size="${z}" font-weight="600" ${F} text-anchor="${a}">${s}</text>`;
+const cb=(x,y,z,o)=>`<rect x="${x-z/2}" y="${y-z/2}" width="${z}" height="${z}" rx="3" fill="${o?OK:BG}" stroke="${o?OK:'#64748b'}" stroke-width="3"/>`;
+const BH=[86,120,70,134,98,144,80,118,94,70];
+function map(){const n=D.length,bus=st>3;let s=`<rect width="520" height="330" fill="${BG}" rx="10"/>`;for(let i=0;i<10;i++){const x=34+i*50.2,on=i<n;[[-21,24,BH[i]],[5,18,BH[i]*.66]].forEach(([d,w,h],k)=>{s+=`<rect x="${x+d}" y="${164-h}" width="${w}" height="${h}" rx="2" fill="${on?'#24406a':'#0a1120'}" stroke="${on?'#4a6a98':'#26364c'}"/>`;for(let a=0;a<Math.floor((h-6)/14);a++)for(let q=0;q<2;q++)s+=`<rect x="${x+d+3.5+q*(w/2-.5)}" y="${170-h+a*14}" width="6" height="8" fill="${on?(i+a*3+q*2+k)%6?'#FCD34D':'#3b4256':'#17233a'}"/>`});s+=`<path d="M${x} 164V200" stroke="${on?AM:DK}" stroke-width="4"/>`+cb(x,182,15,on)}
+ s+=`<path d="M12 200H508" stroke="${bus?AM:DK}" stroke-width="7" stroke-linecap="round"/>`;
+ const pl=(x,on,l,c)=>`<path d="M${x} 200V268" stroke="${c?AM:DK}" stroke-width="5"/><circle cx="${x}" cy="220" r="10" fill="${BG}" stroke="${c?AM:'#64748b'}" stroke-width="3"/><circle cx="${x}" cy="232" r="10" fill="none" stroke="${c?AM:'#64748b'}" stroke-width="3"/>`+cb(x,254,16,c)+`<rect x="${x-62}" y="268" width="124" height="48" rx="5" fill="${on?'#27426b':'#101a2d'}" stroke="${on?OK:'#3a4c70'}" stroke-width="3"/>`+ar(x,298,l,on?'#fff':GR,16);
+ s+=pl(150,st>2,'محطة التوليد',st>2)+pl(420,b2,'محطة ثانية',b2);
+ const c0=st>0,c1=st>1;s+=`<rect x="238" y="276" width="42" height="30" rx="5" fill="${BG}" stroke="${c0?OK:'#64748b'}" stroke-width="3"/><rect x="280" y="285" width="5" height="12" fill="${c0?OK:'#64748b'}"/>`+[0,1,2].map(k=>`<rect x="${243+k*12}" y="281" width="8" height="20" fill="${c0?OK:'#1b2f4d'}"/>`).join('')+ar(260,262,'بطارية',c0?'#fff':GR,15)+`<circle cx="322" cy="291" r="17" fill="${BG}" stroke="${c1?OK:'#64748b'}" stroke-width="3"/><path d="M312 291q5 -12 10 0t10 0" fill="none" stroke="${c1?AM:'#64748b'}" stroke-width="3"/>`+ar(322,262,'ديزل',c1?'#fff':GR,15);$('mp').innerHTML=s}
+const Y=F=>28+(60.3-F)/3.7*200;
+function chart(){let s=`<rect width="520" height="260" fill="${BG}" rx="10"/>`;for(const [F,c] of[[60,OK],[59,DK],[58,DK],[57.5,RED]])s+=`<path d="M70 ${Y(F)}H506" stroke="${c}" stroke-width="${F==57.5?2.5:1.5}" stroke-dasharray="${F==57.5?'none':'6 5'}"/>`+tx(62,Y(F)+(F==58?-1:F==57.5?9:5),f2(F),F==57.5?'#ff8c8c':F==60?OK:GR,15,'end');
+ s+=ar(500,Y(57.5)+20,'حد فصل الوحدة','#ff8c8c',15,'start');const M=340,a=tr.slice(-M);if(a.length>1){const c=dark&&last&&last.trip?RED:AM;s+=`<path d="M${a.map((F,i)=>(72+i*432/M).toFixed(1)+' '+Y(Math.max(56.7,F)).toFixed(1)).join('L')}" fill="none" stroke="${c}" stroke-width="4" stroke-linejoin="round"/><circle cx="${72+(a.length-1)*432/M}" cy="${Y(Math.max(56.7,a[a.length-1]))}" r="6" fill="#fff"/>`}else s+=ar(290,140,st<4?'شغّل المعدات أولًا':'أغلق أول قاطع',GR,17);$('ch').innerHTML=s}
+function table(){$('hC').textContent=f1(MW*cold)+' MW';$('tb').innerHTML='<tr><td>الكتلة</td><td>MW</td><td style="font-family:var(--f-body)">أدنى تردد</td><td style="font-family:var(--f-body)">النتيجة</td></tr>'+[1,2,3,4,5,10].map(n=>{const r=run(0,n*MW*cold,SA);return `<tr><td>${n==1?'حي واحد':n==2?'حيّان':E(n)+' أحياء'}</td><td>${E(f1(n*MW*cold))}</td><td>${r.trip?E('&lt; 57.50'):E(f2(r.nadir))}</td><td style="color:${r.trip?'#ff7b7b':r.nadir<59?AM:OK};font-family:var(--f-body)">${r.trip?'تنفصل':r.nadir<59?'هبوط كبير':'تستقر'}</td></tr>`}).join('')}
+const say=(c,w,y)=>{$('verdict').className='verdict '+c;$('vWord').textContent=w;$('vWhy').innerHTML=y};
+const tm=()=>`${Math.floor(clk/60)}:${String(Math.round(clk%60)).padStart(2,'0')}`;
+function ui(F){const p=dark?0:load(),run_=st>2&&!dark;$('mL').textContent=D.length;$('mLs').textContent=trips?'مرات الانفصال: '+trips:'دون انفصال';$('mF').textContent=F!=null?f2(F):run_?'60.00':'—';$('mFs').textContent=run_?'حد الفصل 57.50':'لا جهد في الشبكة';$('mP').textContent=Math.round(p);$('mS').textContent='/ '+(run_?cap():0)+' MW';$('mT').textContent='زمن المحاكاة '+tm();
+ document.querySelectorAll('#sq button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.k<st);b.disabled=busy||+b.dataset.k<st});document.querySelectorAll('#sN button').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.v==N)});
+ const k=st>3&&!busy;$('bGo').disabled=!k||D.length>9;$('bW').disabled=!k||!D.length;$('bP').disabled=!k||b2||!D.length;for(const i of['bGo','bW','bP'])$(i).style.opacity=$(i).disabled?.45:1;$('bSk').style.display=st>3?'none':'';
+ const n=Math.min(N,10-D.length);$('bGo').innerHTML=D.length>9?'كل الأحياء مضاءة':`أغلق القاطع: ${E('+'+Math.round(n*MW*cold)+' MW')}`;$('bP').innerHTML=b2?'المحطة الثانية تعمل':`المحطة الثانية ${E('+20 MW')}`;map();chart()}
+function start(k){if(busy||k<st)return;if(k>st){$('sm').innerHTML='✘ '+WHY[k];say('warn','ليس بعد',WHY[k]);return}st++;$('sm').innerHTML='✔ '+OKM[k];clk+=[2,5,20,10][k];if(st>2)dark=0;say(st>2?'ok':'warn',NM[k],OKM[k]);if(st==4){tr=Array(12).fill(60);$('lg').innerHTML='الخط مكهرب. اختر حجم الكتلة، ثم أغلق القاطع.'}ui()}
+// play one step; draws 9 s of the model in about 3 s, then settles at 60 Hz
+function step(dP,ok){const P0=load(),r=run(P0,dP,cap());last=r;busy=1;cancelAnimationFrame(an);const h=r.trip?r.h:r.h.slice(0,225),t0=performance.now(),sp=(r.trip?h.length/1.1:75)*(window.__simSpeed||1);let i=0;ok(0,r);say('warn','التردد يهبط','راقب المنحنى…');ui(h[0]);
+ const fr=n=>{const k=Math.min(h.length,Math.floor((n-t0)/1000*sp)+1);for(;i<k;i++)if(r.trip||i%3==0)tr.push(h[i]);if(k<h.length){$('mF').textContent=f2(h[k]);chart();an=requestAnimationFrame(fr)}else{busy=0;if(!r.trip)for(let q=1;q<=20;q++)tr.push(h[h.length-1]+(60-h[h.length-1])*q/20);ok(1,r);ui(r.trip?null:60)}};an=requestAnimationFrame(fr)}
+$('bGo').onclick=()=>{if(busy||st<4)return;if(!D.length&&tr.length<3)tr=Array(12).fill(60);const n=Math.min(N,10-D.length),dP=n*MW*cold;step(dP,(e,r)=>{if(!e){for(let i=0;i<n;i++)D.push(clk);return}
+ if(r.trip){trips++;D=[];b2=0;st=2;dark=1;clk+=30;say('bad','انفصلت الوحدة',`هبط التردد تحت ${E('57.50 Hz')} بعد ${E(f1(r.t)+' s')}، وعاد الظلام إلى المدينة.`);$('lg').innerHTML=`✘ كتلة ${E(Math.round(dP)+' MW')} كانت أكبر من قدرة الوحدة على اللحاق. أعد تشغيل الوحدة الغازية من القسم ١، ثم جرّب كتلة أصغر.`;$('sm').innerHTML='البطارية والديزل ما زالا يعملان. شغّل الوحدة الغازية من جديد.'}
+ else{clk+=5;const all=D.length>9;say('ok',all?'المدينة كلها مضاءة':'استقر التردد',all?`${trips?'مرات الانفصال: '+trips:'دون أي انفصال'}، والزمن ${E(tm())}.`:`أدنى قيمة ${E(f2(r.nadir)+' Hz')}، ثم عاد التردد إلى ${E('60.00 Hz')}.`);$('lg').innerHTML=all?'✔ اكتملت الاستعادة. جرّب مرة أخرى بزمن أقصر.':r.nadir<59?`✔ نجحت، لكن الهبوط كبير (${E(f2(r.nadir)+' Hz')}). كتلة أصغر أكثر أمانًا.`:'✔ خطوة آمنة. يمكنك الانتظار حتى ينخفض السحب، أو المتابعة بكتلة أخرى.'}})};
+$('bW').onclick=()=>{if(busy)return;const a=load();clk+=15;$('lg').innerHTML=`مرّت ${E('15')} دقيقة، فانخفض السحب من ${E(f1(a)+' MW')} إلى ${E(f1(load())+' MW')}.`;ui()};
+$('bP').onclick=()=>{if(busy||b2||st<4)return;step(AUX,(e,r)=>{if(!e)return;if(r.trip){trips++;D=[];st=2;dark=1;clk+=30;say('bad','انفصلت الوحدة','كهرباء البدء زادت على ما تستطيع الوحدة حمله.');$('lg').innerHTML='✘ الوحدة محمّلة بالفعل. انتظر حتى ينخفض السحب قبل تشغيل المحطة الثانية.';$('sm').innerHTML='شغّل الوحدة الغازية من جديد.'}else{clk+=120;b2=1;say('ok','انضمت المحطة الثانية',`بعد المزامنة صارت القدرة ${E('320 MW')}، والكتلة نفسها أخف أثرًا.`);$('lg').innerHTML='✔ تطابق الجهد والتردد والزاوية، ثم أُغلق القاطع. جرّب الآن كتلة أكبر.'}})};
+$('sq').onclick=e=>{const b=e.target.closest('button');if(b)start(+b.dataset.k)};$('sN').onclick=e=>{const b=e.target.closest('button');if(b){N=+b.dataset.v;ui()}};
+$('bSk').onclick=()=>{while(st<4)start(st)};$('rC').oninput=e=>{cold=+e.target.value;table();if(!busy)ui()};
+$('bRst').onclick=()=>{cancelAnimationFrame(an);st=0;D=[];clk=0;b2=0;trips=0;busy=0;dark=1;tr=[];last=null;say('bad','انطفاء شامل','لا جهد في الشبكة. ما أول جهاز يعمل؟');$('sm').innerHTML='ما أول جهاز يعمل دون شبكة؟';$('lg').innerHTML='شغّل المعدات الأربع في القسم ١ أولًا.';ui()};
+$('opts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;$('ans').innerHTML=(b.dataset.o=='B'?'✔ صحيح.':'✘ ليس هذا.')+` أربعة أحياء تسحب ${E('48 MW')}، فيصل التردد إلى ${E('57.71 Hz')}، وخمسة تفصل الوحدة. لكن الأربعة قريبة جدًا من الحد، ولذلك تُستعمل عمليًا كتل أصغر بكثير.`};
+window.__sim={run,state:()=>({st,n:D.length,b2,trips,busy,clk,load:load()})};table();$('bRst').onclick();
+})();
+</script>
+</body></html>
